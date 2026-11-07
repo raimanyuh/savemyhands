@@ -10,6 +10,7 @@ import type { DrawReplayCard } from "./single-draw-replay";
 import type { DrawVariant } from "./game-format";
 import { isFixedLimitDraw } from "./game-format";
 import { drawGameLabel, drawRankLabel } from "./single-draw-ui";
+import DrawmahaBoard from "./DrawmahaBoard";
 
 type TablePlayer = { seat: number; name: string; stack: number };
 
@@ -60,9 +61,10 @@ function DrawCards({ slots, previousSlots, hero, selected, onToggle }: {
 
 export default function DrawTable({ players, heroSeat, cards, pot, round, active, committed = {}, bets = {},
   folded = [], mucked = [], labels = {}, winnings = {}, heroCards, selected, onToggleHero, onEditPlayer, previousCards,
-  variant = "2-7_SINGLE_DRAW",
+  variant = "2-7_SINGLE_DRAW", gameLabel, board,
 }: {
   variant?: DrawVariant;
+  gameLabel?: string; board?: string[];
   players: TablePlayer[]; heroSeat: number; cards: Record<number, DrawReplayCard[]>;
   previousCards?: Record<number, DrawReplayCard[]>;
   pot: number; round: string; active?: number | null; committed?: Record<number, number>;
@@ -74,11 +76,12 @@ export default function DrawTable({ players, heroSeat, cards, pot, round, active
   const count = players.length;
   const visualOf = (seat: number) => (seat - heroSeat + count) % count;
   return (
-    <TableSurface>
+    <TableSurface className={board ? "min-h-[420px]" : ""}>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 pointer-events-none" style={{ transform: "translateY(-10%)" }}>
-        <span className="uppercase tracking-[0.2em] text-emerald-100/45 font-semibold" style={{ fontSize: scaled(12) }}>{isFixedLimitDraw(variant) ? "Fixed-limit" : "No-limit"} {drawGameLabel(variant)}</span>
-        <div className="rounded-lg bg-zinc-950/80 border border-white/15 text-white font-semibold tabular-nums" style={{ padding: `${scaled(6)} ${scaled(16)}`, fontSize: scaled(24) }}>${pot.toLocaleString()}</div>
+        <span className="uppercase tracking-[0.2em] text-emerald-100/45 font-semibold" style={{ fontSize: scaled(12) }}>{gameLabel ?? `${isFixedLimitDraw(variant) ? "Fixed-limit" : "No-limit"} ${drawGameLabel(variant)}`}</span>
+        <div className="rounded-lg bg-zinc-950/80 border border-white/15 text-white font-semibold tabular-nums" style={{ padding: `${scaled(6)} ${scaled(16)}`, fontSize: scaled(24) }}>${pot.toLocaleString("en-US", { maximumFractionDigits: 8 })}</div>
         <span className="uppercase tracking-[0.2em] text-white/35" style={{ fontSize: scaled(11) }}>{round}</span>
+        {board && <DrawmahaBoard cards={board} />}
       </div>
       {players.map((player) => {
         const hero = player.seat === heroSeat;
@@ -99,10 +102,10 @@ export default function DrawTable({ players, heroSeat, cards, pot, round, active
               {onEditPlayer ? <NameDisplay value={player.name} onCommit={(name) => onEditPlayer(player.seat, { name })} />
                 : <span className="text-zinc-100 font-medium truncate max-w-full" style={{ fontSize: scaled(14) }}>{player.name || position}</span>}
               {onEditPlayer ? <StackDisplay value={player.stack} onCommit={(stack) => onEditPlayer(player.seat, { stack })} />
-                : <span className="text-emerald-300 font-semibold tabular-nums" style={{ fontSize: scaled(14) }}>${Math.max(0, player.stack - (committed[player.seat] ?? 0)).toLocaleString()}</span>}
-              {!out && drawRankLabel(variant, cards[player.seat]) && <span className="text-amber-200/90 whitespace-nowrap" style={{ fontSize: scaled(10) }}>{drawRankLabel(variant, cards[player.seat])}</span>}
+                : <span className="text-emerald-300 font-semibold tabular-nums" style={{ fontSize: scaled(14) }}>${Math.max(0, player.stack - (committed[player.seat] ?? 0)).toLocaleString("en-US", { maximumFractionDigits: 8 })}</span>}
+              {!out && !board && drawRankLabel(variant, cards[player.seat]) && <span className="text-amber-200/90 whitespace-nowrap" style={{ fontSize: scaled(10) }}>{drawRankLabel(variant, cards[player.seat])}</span>}
             </div>
-            {(winnings[player.seat] ?? 0) > 0 && <div className="absolute top-full mt-1 inset-x-0 text-center font-semibold text-emerald-200" style={{ fontSize: scaled(12) }}>Wins ${winnings[player.seat].toLocaleString()}</div>}
+            {(winnings[player.seat] ?? 0) > 0 && <div className="absolute top-full mt-1 inset-x-0 text-center font-semibold text-emerald-200" style={{ fontSize: scaled(12) }}>Wins ${winnings[player.seat].toLocaleString("en-US", { maximumFractionDigits: 8 })}</div>}
           </div>
         );
       })}

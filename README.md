@@ -35,6 +35,31 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Drawmaha Hi release flag
+
+`ENABLE_DRAWMAHA_HIGH=true` independently enables fixed-limit five-card
+Drawmaha Hi on desktop/mobile, dashboard filters, replay routes and social
+previews. It defaults off. Set it in the target server environment and
+restart/redeploy after verification. It uses schema-v2 native board, draw-choice
+and replacement events with the existing numeric result column; no new
+database migration is needed.
+
+The sequence is preflop betting → flop/betting → all live players declare
+0–5 discards → replacements in button order → turn/betting → river/betting.
+All-in players still draw. Small bets apply preflop/flop, big bets turn/river;
+the four/five-bet cap and heads-up exception are configurable. Each pot splits
+equally between Omaha high (exactly two final hole cards plus three board cards)
+and five-card draw high (all five final hole cards, no board). Both halves always
+pay, including ties, scoops and side pots. Fractional shares remain exact under
+the existing policy; chip denominations and odd-chip rules are not modeled.
+
+This follows the agreed [BARGE Drawmaha procedure](https://www.barge.org/rulebook/dramaha.html):
+0–5 discards with replacements before the turn, without Sviten Special's
+face-up redraw option. Opponent draws store public counts; only showdown
+reveals store their final identities. Replay uses historical snapshots.
+The board/draw sequence and independent draw ranking provide a foundation
+for future 2–7 Drawmaha; it and Badeucy are not selectable yet.
+
 ## Badugi release flag
 
 `ENABLE_BADUGI=true` enables fixed-limit Badugi recording on desktop/mobile,

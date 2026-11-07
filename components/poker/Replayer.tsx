@@ -33,6 +33,7 @@ import PlayingCard from "./PlayingCard";
 import HandFan from "./HandFan";
 import DrawTable from "./DrawTable";
 import StudTable from "./StudTable";
+import DrawmahaAwards from "./DrawmahaAwards";
 import StudAwards from "./StudAwards";
 import { studGameLabel, studStakesLabel } from "./stud-ui";
 import { drawRoundLabel, drawGameLabel, drawStakesLabel } from "./single-draw-ui";
@@ -206,6 +207,8 @@ function ReplayerInner({
 
   useEffect(() => {
     if (!playing) return;
+    const snapshot = HAND.steps[step];
+    const draw = snapshot.drawmaha ?? snapshot.draw;
     const t = setTimeout(() => {
       setStep((s) => {
         if (s >= HAND.steps.length - 1) {
@@ -214,7 +217,7 @@ function ReplayerInner({
         }
         return s + 1;
       });
-    }, HAND.steps[step].draw?.kind === "deal" || HAND.steps[step].stud?.kind === "deal" ? 140 : HAND.steps[step].stud?.kind === "shared-deal" ? 650 : HAND.steps[step].draw?.stage === "discard" ? 750 : 1100);
+    }, draw?.kind === "deal" || snapshot.stud?.kind === "deal" ? 140 : snapshot.stud?.kind === "shared-deal" ? 650 : draw?.stage === "discard" ? 750 : 1100);
     return () => clearTimeout(t);
   }, [playing, step, HAND]);
 
@@ -274,6 +277,7 @@ function ReplayerInner({
   }, [HAND.steps.length, annotatedSteps, playing, step]);
 
   const cur = HAND.steps[step];
+  const drawState = cur.drawmaha ?? cur.draw;
   // Memoize `board` so downstream useMemo deps don't see a fresh array
   // reference every render (it'd retrigger the equity computation).
   const board = useMemo(() => {
@@ -551,6 +555,7 @@ function ReplayerInner({
           <h2 className="text-xl font-semibold tracking-tight">
             {handName || "Untitled hand"}
           </h2>
+          {HAND.game.family === "drawmaha" && <span className="text-xs text-emerald-300">Drawmaha Hi · ${HAND.stakes.bb}/${HAND.stakes.bb * 2} FL</span>}
           {HAND.game.family === "draw" && <span className="text-xs text-emerald-300">{drawGameLabel(HAND.game.variant)} · {drawStakesLabel({ variant: HAND.game.variant, ...HAND.stakes })}</span>}
           {HAND.game.family === "stud" && HAND.studRules && <span className="text-xs text-emerald-300">{studGameLabel(HAND.game.variant)} · {studStakesLabel(HAND.studRules)}</span>}
         </div>
@@ -566,11 +571,11 @@ function ReplayerInner({
           sharedCard={cur.stud.sharedCard} pot={pot} round={drawRoundLabel(street)} active={cur.active} committed={committed} bets={streetBets}
           folded={cur.stud.foldedSeats} mucked={cur.stud.muckedSeats} winnings={cur.stud.winnings}
           previousCards={cur.stud.kind === "muck" ? HAND.steps[step - 1]?.stud?.cards : undefined}
-          labels={cur.action === "check" && cur.active !== undefined ? { [cur.active]: "check" } : {}} /> : cur.draw ? <DrawTable variant={HAND.game.family === "draw" ? HAND.game.variant : undefined} players={HAND.players} heroSeat={heroPos} cards={cur.draw.cards}
+          labels={cur.action === "check" && cur.active !== undefined ? { [cur.active]: "check" } : {}} /> : drawState ? <DrawTable gameLabel={cur.drawmaha ? "Fixed-limit Drawmaha Hi" : undefined} board={cur.drawmaha?.board} variant={HAND.game.family === "draw" ? HAND.game.variant : undefined} players={HAND.players} heroSeat={heroPos} cards={drawState.cards}
           pot={pot} round={drawRoundLabel(street)} active={cur.active} committed={committed} bets={streetBets}
-          folded={cur.draw.foldedSeats} mucked={cur.draw.muckedSeats} winnings={cur.draw.winnings}
-          previousCards={cur.draw.stage === "discard" ? HAND.steps[step - 1]?.draw?.cards : undefined}
-          labels={cur.draw.kind === "draw" && cur.active !== undefined ? { [cur.active]: cur.draw.stage === "pat" ? "Pat" : cur.label.replace(/^\S+ /, "") } : cur.action === "check" && cur.active !== undefined ? { [cur.active]: "check" } : {}} /> : <TableSurface>
+          folded={drawState.foldedSeats} mucked={drawState.muckedSeats} winnings={drawState.winnings}
+          previousCards={drawState.stage === "discard" ? (HAND.steps[step - 1]?.drawmaha ?? HAND.steps[step - 1]?.draw)?.cards : undefined}
+          labels={drawState.kind === "draw" && cur.active !== undefined ? { [cur.active]: drawState.stage === "pat" ? "Pat" : cur.label.replace(/^\S+ /, "") } : cur.action === "check" && cur.active !== undefined ? { [cur.active]: "check" } : {}} /> : <TableSurface>
           {/* Pot + board(s). Stack a second row when this is a double-
               board hand and shift the whole stack up so hero cards still
               get clearance, mirroring the recorder. */}
@@ -1091,6 +1096,7 @@ function ReplayerInner({
             inline cards. Removing the reserved row stops the layout from
             shifting when scrubbing across annotated/non-annotated steps. */}
 
+        {cur.drawmaha?.resolved && <div className="w-full max-w-3xl mt-4"><DrawmahaAwards awards={cur.drawmaha.awards} positions={HAND.players.map((player) => player.pos)} /></div>}
         {HAND.game.variant === "STUD_HILO_8" && cur.stud?.resolved && <div className="w-full max-w-3xl mt-4"><StudAwards awards={cur.stud.awards} /></div>}
 
         {/* Hand info — venue / date / notes from the recorder. Owners always
@@ -1239,8 +1245,8 @@ function ReplayerInner({
               setStep(target);
             }}
             className="w-8 h-8 inline-flex items-center justify-center rounded-md text-zinc-300 hover:text-white hover:bg-white/8 cursor-pointer"
-            aria-label={cur.draw ? "Restart round" : "Restart street"}
-            title={cur.draw ? "Skip back to start of round" : "Skip back to start of street"}
+            aria-label={drawState ? "Restart round" : "Restart street"}
+            title={drawState ? "Skip back to start of round" : "Skip back to start of street"}
           >
             <RotateCcw size={14} />
           </button>

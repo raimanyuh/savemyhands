@@ -31,8 +31,9 @@ export function multiwayOf(h: SavedHand): boolean | null {
 
 // Game variant for a saved hand. Older saves predate `_full.gameType`
 // and are always Hold'em.
-export type DashboardGameType = "NLHE" | "PLO4" | "PLO5" | "2-7_SINGLE_DRAW" | "2-7_TRIPLE_DRAW" | "BADUGI" | StudVariant;
+export type DashboardGameType = "NLHE" | "PLO4" | "PLO5" | "2-7_SINGLE_DRAW" | "2-7_TRIPLE_DRAW" | "BADUGI" | "DRAWMAHA_HIGH" | StudVariant;
 export function gameTypeOf(h: SavedHand): DashboardGameType {
+  if (h._full?.game?.family === "drawmaha") return h._full.game.variant;
   if (h._full?.game?.family === "draw") return h._full.game.variant;
   if (h._full?.game?.family === "stud") return h._full.game.variant;
   return h._full?.gameType ?? "NLHE";
@@ -44,14 +45,16 @@ export const GAME_LABEL: Record<DashboardGameType, string> = {
   "2-7_SINGLE_DRAW": "2–7 SD",
   "2-7_TRIPLE_DRAW": "2–7 TD",
   BADUGI: "Badugi",
+  DRAWMAHA_HIGH: "Drawmaha Hi",
   STUD_HIGH: "Stud High",
   RAZZ: "Razz",
   STUD_HILO_8: "Stud Hi/Lo 8",
 };
-export function dashboardGameOptions(enableStud = false, enableRazz = false, enableStudHilo = false, enableBadugi = false): { value: DashboardGameType; label: string }[] {
+export function dashboardGameOptions(enableStud = false, enableRazz = false, enableStudHilo = false, enableBadugi = false, enableDrawmaha = false): { value: DashboardGameType; label: string }[] {
   return [
     { value: "NLHE", label: "Hold'em" }, { value: "PLO4", label: "PLO 4-card" }, { value: "PLO5", label: "PLO 5-card" },
     { value: "2-7_SINGLE_DRAW", label: "2–7 Single Draw" }, { value: "2-7_TRIPLE_DRAW", label: "2–7 Triple Draw" },
+    ...(enableDrawmaha ? [{ value: "DRAWMAHA_HIGH" as const, label: "5-Card Drawmaha Hi" }] : []),
     ...(enableBadugi ? [{ value: "BADUGI" as const, label: "Badugi" }] : []),
     ...(enableStud ? [{ value: "STUD_HIGH" as const, label: "Seven-Card Stud High" }] : []),
     ...(enableRazz ? [{ value: "RAZZ" as const, label: "Razz" }] : []),
@@ -61,7 +64,7 @@ export function dashboardGameOptions(enableStud = false, enableRazz = false, ena
 export function holeCountOf(h: SavedHand): 2 | 4 | 5 | 7 {
   if (h._full?.game?.family === "stud") return 7;
   const g = gameTypeOf(h);
-  if (g === "PLO5" || g === "2-7_SINGLE_DRAW" || g === "2-7_TRIPLE_DRAW") return 5;
+  if (g === "DRAWMAHA_HIGH" || g === "PLO5" || g === "2-7_SINGLE_DRAW" || g === "2-7_TRIPLE_DRAW") return 5;
   if (g === "PLO4" || g === "BADUGI") return 4;
   return 2;
 }

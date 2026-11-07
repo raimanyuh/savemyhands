@@ -34,6 +34,7 @@ import { useAnnotationEdit } from "@/lib/replayer/use-annotation-edit";
 import { VerticalFelt, type FeltViewState } from "./VerticalFelt";
 import VerticalDrawFelt from "./VerticalDrawFelt";
 import VerticalStudFelt, { mobileStudFeltHeight } from "./VerticalStudFelt";
+import DrawmahaAwards from "@/components/poker/DrawmahaAwards";
 import StudAwards from "@/components/poker/StudAwards";
 import { studGameLabel, studStakesLabel } from "@/components/poker/stud-ui";
 import { drawRoundLabel } from "@/components/poker/single-draw-ui";
@@ -146,6 +147,7 @@ function MobileReplayerInner({
   );
 
   const cur = HAND.steps[step];
+  const drawState = cur.drawmaha ?? cur.draw;
 
   // Draw exchanges use the desktop cadence: fast deal, a pause for
   // discards, then replacements. Ordinary actions remain at 1.1s.
@@ -159,9 +161,9 @@ function MobileReplayerInner({
         }
         return s + 1;
       });
-    }, cur.draw?.kind === "deal" || cur.stud?.kind === "deal" ? 140 : cur.stud?.kind === "shared-deal" ? 650 : cur.draw?.stage === "discard" ? 750 : 1100);
+    }, drawState?.kind === "deal" || cur.stud?.kind === "deal" ? 140 : cur.stud?.kind === "shared-deal" ? 650 : drawState?.stage === "discard" ? 750 : 1100);
     return () => clearTimeout(t);
-  }, [playing, step, HAND, cur.draw, cur.stud]);
+  }, [playing, step, HAND, drawState, cur.stud]);
 
   const atShowdown = cur.street === "showdown";
   const heroPos = HAND.heroPosition ?? 0;
@@ -364,7 +366,7 @@ function MobileReplayerInner({
   return (
     <div
       className="flex flex-col h-[100dvh] w-full"
-      style={{ background: BG, color: "oklch(0.92 0 0)", minHeight: HAND.game.family === "stud" ? mobileStudFeltHeight(N) + 176 : HAND.game.family === "draw" && N >= 6 ? 620 : undefined }}
+      style={{ background: BG, color: "oklch(0.92 0 0)", minHeight: HAND.game.family === "stud" ? mobileStudFeltHeight(N) + 176 : HAND.game.family === "drawmaha" ? N >= 6 ? 700 : 650 : HAND.game.family === "draw" && N >= 6 ? 620 : undefined }}
     >
       {/* Header */}
       <header
@@ -421,10 +423,11 @@ function MobileReplayerInner({
               letterSpacing: "0.06em",
             }}
           >
-            {HAND.game.family === "stud" && HAND.studRules ? studStakesLabel(HAND.studRules) : HAND.game.family === "draw" && (HAND.game.variant === "2-7_TRIPLE_DRAW" || HAND.game.variant === "BADUGI") ? `$${HAND.stakes.bb}/$${HAND.stakes.bb * 2} FL` : HAND.bombPotOn
+            {HAND.game.family === "stud" && HAND.studRules ? studStakesLabel(HAND.studRules) : (HAND.game.family === "drawmaha" || HAND.game.family === "draw" && (HAND.game.variant === "2-7_TRIPLE_DRAW" || HAND.game.variant === "BADUGI")) ? `$${HAND.stakes.bb}/$${HAND.stakes.bb * 2} FL` : HAND.bombPotOn
               ? `Bomb $${HAND.bombPotAmt}`
               : `$${HAND.stakes.sb}/$${HAND.stakes.bb}`}
             {` · ${N}-handed`}
+            {HAND.game.family === "drawmaha" ? " · Drawmaha Hi" : ""}
             {HAND.game.family === "draw" ? HAND.game.variant === "BADUGI" ? " · Badugi" : HAND.game.variant === "2-7_TRIPLE_DRAW" ? " · 2–7 TD" : " · 2–7 SD" : ""}
             {HAND.game.family === "stud" ? ` · ${studGameLabel(HAND.game.variant, true)}` : ""}
             {HAND.gameType && HAND.gameType !== "NLHE"
@@ -498,6 +501,7 @@ function MobileReplayerInner({
         </div>
       )}
 
+      {cur.drawmaha?.resolved && <div className="px-3 py-1 flex justify-end"><button type="button" className="min-h-11 px-3 rounded-lg border border-emerald-400/25 text-xs font-semibold text-emerald-200" onClick={() => setPayoutsOpen(true)}>View Omaha/draw payouts</button></div>}
       {HAND.game.variant === "STUD_HILO_8" && cur.stud?.resolved && <div className="px-3 py-1 flex justify-end"><button type="button" className="min-h-11 px-3 rounded-lg border border-emerald-400/25 text-xs font-semibold text-emerald-200" onClick={() => setPayoutsOpen(true)}>View high/low payouts</button></div>}
 
       {/* Felt — flex:1, with bottom padding reserved for the floating
@@ -514,12 +518,12 @@ function MobileReplayerInner({
             pot={cur.pot} round={drawRoundLabel(cur.street)} active={cur.active} committed={committed} bets={streetBets}
             folded={cur.stud.foldedSeats} mucked={cur.stud.muckedSeats} winnings={cur.stud.winnings}
             labels={Object.fromEntries([...checkedSeats].map((seat) => [seat, "check"]))} />
-        </div> : cur.draw ? <div className="absolute inset-x-2 top-2 bottom-[112px] min-h-[360px]">
-          <VerticalDrawFelt variant={HAND.game.family === "draw" ? HAND.game.variant : undefined} players={HAND.players} heroSeat={heroPos} cards={cur.draw.cards}
-            previousCards={HAND.steps[step - 1]?.draw?.cards} pot={cur.pot} round={drawRoundLabel(cur.street)}
+        </div> : drawState ? <div className="absolute inset-x-2 top-2 bottom-[112px] min-h-[360px]">
+          <VerticalDrawFelt gameLabel={cur.drawmaha ? "Fixed-limit Drawmaha Hi" : undefined} board={cur.drawmaha?.board} variant={HAND.game.family === "draw" ? HAND.game.variant : undefined} players={HAND.players} heroSeat={heroPos} cards={drawState.cards}
+            previousCards={(HAND.steps[step - 1]?.drawmaha ?? HAND.steps[step - 1]?.draw)?.cards} pot={cur.pot} round={drawRoundLabel(cur.street)}
             active={cur.active} committed={committed} bets={streetBets}
-            folded={cur.draw.foldedSeats} mucked={cur.draw.muckedSeats} winnings={cur.draw.winnings}
-            labels={cur.draw.kind === "draw" && cur.active != null ? { [cur.active]: cur.draw.stage === "reshuffle" ? "Reshuffle" : cur.draw.count ? `Draw ${cur.draw.count}` : "Pat" } : Object.fromEntries([...checkedSeats].map((seat) => [seat, "check"]))} />
+            folded={drawState.foldedSeats} mucked={drawState.muckedSeats} winnings={drawState.winnings}
+            labels={drawState.kind === "draw" && cur.active != null ? { [cur.active]: drawState.stage === "reshuffle" ? "Reshuffle" : drawState.count ? `Draw ${drawState.count}` : "Pat" } : Object.fromEntries([...checkedSeats].map((seat) => [seat, "check"]))} />
         </div> : <VerticalFelt
           state={feltState}
           committed={committed}
@@ -556,6 +560,7 @@ function MobileReplayerInner({
         }
       />
 
+      <BottomSheet open={payoutsOpen && !!cur.drawmaha?.resolved} onOpenChange={setPayoutsOpen} title="Omaha and draw payouts"><div className="p-4"><DrawmahaAwards awards={cur.drawmaha?.awards} positions={HAND.players.map((player) => player.pos)} /></div></BottomSheet>
       <BottomSheet open={payoutsOpen && HAND.game.variant === "STUD_HILO_8" && !!cur.stud?.resolved} onOpenChange={setPayoutsOpen} title="High and low payouts"><div className="p-4"><StudAwards awards={cur.stud?.awards} /></div></BottomSheet>
 
       {/* Share sheet — copy + (owner-only) public toggle */}

@@ -12,6 +12,8 @@ import { buildStudHand } from "./recorder/stud-hand";
 import { SAMPLE_HAND_ID, getSampleHand } from "./sample-hand";
 import { initialSingleDrawState, setSingleDrawStartingCards, startSingleDrawHand, recordSingleDrawAction, advanceSingleDrawPhase } from "@/components/poker/single-draw-engine";
 import { buildSingleDrawHand } from "./recorder/single-draw-hand";
+import { initialDrawmahaState, setupDrawmaha, startDrawmaha, recordDrawmahaAction, advanceDrawmaha } from "@/components/poker/drawmaha-engine";
+import { buildDrawmahaHand } from "./recorder/drawmaha-hand";
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), getHandForViewing: vi.fn(), listMyHands: vi.fn(), getMyProfile: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: mocks.getUser } }) }));
@@ -48,6 +50,7 @@ beforeEach(() => {
   vi.stubEnv("ENABLE_RAZZ", "");
   vi.stubEnv("ENABLE_STUD_HILO_8", "");
   vi.stubEnv("ENABLE_BADUGI", "");
+  vi.stubEnv("ENABLE_DRAWMAHA_HIGH", "");
   mocks.getUser.mockResolvedValue({ data: { user: { id: "owner" } } });
   mocks.getHandForViewing.mockResolvedValue({ hand: studHand(), isOwner: true, isAuthenticated: true, ownerUsername: "owner" });
   mocks.listMyHands.mockResolvedValue([]);
@@ -56,6 +59,30 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 describe("Stud release routing", () => {
+  it("independently gates Drawmaha entry, viewing, metadata, filters and five-card social previews with a board", async () => {
+    let state = initialDrawmahaState({ playerCount: 2 });
+    state = startDrawmaha(setupDrawmaha(state, { cards: ["A♠", "K♥", "Q♦", "J♣", "T♠"] }));
+    state = advanceDrawmaha(recordDrawmahaAction(state, { seat: 0, action: "fold" }));
+    const hand = { ...buildDrawmahaHand({ state, name: "Drawmaha release check", date: "2026-11-07" }), id: "drawmahacheck" };
+    mocks.getHandForViewing.mockResolvedValue({ hand, isOwner: true, isAuthenticated: true });
+    expect((await RecordPage()).props.enableDrawmaha).toBe(false);
+    expect((await DashboardPage()).props.enableDrawmaha).toBe(false);
+    await expect(HandPage(params)).rejects.toThrow("NOT_FOUND");
+    expect(await generateMetadata(params)).toEqual({ title: "Hand" });
+    expect(await ogHtml()).not.toContain("Drawmaha release check");
+    expect(dashboardGameOptions().some((option) => option.value === "DRAWMAHA_HIGH")).toBe(false);
+    vi.stubEnv("ENABLE_DRAWMAHA_HIGH", "true");
+    expect((await RecordPage()).props).toMatchObject({ enableDrawmaha: true, enableBadugi: false, enableStud: false });
+    expect((await DashboardPage()).props.enableDrawmaha).toBe(true);
+    expect((await HandPage(params)).props.hand.game).toMatchObject({ family: "drawmaha", variant: "DRAWMAHA_HIGH", bettingStructure: "FL" });
+    expect(await generateMetadata(params)).toEqual({ title: "Drawmaha release check" });
+    const html = await ogHtml();
+    expect(html).toContain("5-Card Drawmaha Hi");
+    expect(html).not.toContain("2–7");
+    expect(html).toContain("Preflop");
+    expect((renderToStaticMarkup(createElement(HeroCardsPreview, { hand })).match(/aria-label="Hero card /g) ?? []).length).toBe(5);
+    expect(dashboardGameOptions(false, false, false, false, true)).toContainEqual({ value: "DRAWMAHA_HIGH", label: "5-Card Drawmaha Hi" });
+  });
   it("independently gates Badugi entry, routes, metadata, filters and four-card social previews", async () => {
     let state = initialSingleDrawState({ variant: "BADUGI", playerCount: 2 });
     state = startSingleDrawHand(setSingleDrawStartingCards(state, 0, ["A♠", "2♥", "3♦", "4♣"]));

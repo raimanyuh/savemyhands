@@ -23,7 +23,12 @@ export function isBadugiEnabled(): boolean {
   return process.env.ENABLE_BADUGI === "true";
 }
 
+export function isDrawmahaEnabled(): boolean {
+  return process.env.ENABLE_DRAWMAHA_HIGH === "true";
+}
+
 export function isGameEnabled(game?: GameDefinition): boolean {
   if (game?.family === "draw" && game.variant === "BADUGI") return isBadugiEnabled();
+  if (game?.family === "drawmaha") return isDrawmahaEnabled();
   return game?.family !== "stud" || isStudVariantEnabled(game.variant);
 }

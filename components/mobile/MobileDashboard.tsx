@@ -76,6 +76,7 @@ export default function MobileDashboard({
   enableRazz = false,
   enableStudHilo = false,
   enableBadugi = false,
+  enableDrawmaha = false,
 }: {
   initialUsername: string | null;
   signOutAction?: () => void | Promise<void>;
@@ -84,6 +85,7 @@ export default function MobileDashboard({
   enableRazz?: boolean;
   enableStudHilo?: boolean;
   enableBadugi?: boolean;
+  enableDrawmaha?: boolean;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -108,8 +110,8 @@ export default function MobileDashboard({
 
   // Distinct filter values discovered from the dataset.
   const filterOptions = useMemo(
-    () => buildFilterOptions(hands, enableStud, enableRazz, enableStudHilo, enableBadugi),
-    [hands, enableStud, enableRazz, enableStudHilo, enableBadugi],
+    () => buildFilterOptions(hands, enableStud, enableRazz, enableStudHilo, enableBadugi, enableDrawmaha),
+    [hands, enableStud, enableRazz, enableStudHilo, enableBadugi, enableDrawmaha],
   );
   const allTags = useMemo(
     () => [...new Set(hands.flatMap((h) => h.tags))].sort(),
@@ -1405,7 +1407,7 @@ const emptyFilterState: FilterState = {
   doubleBoard: new Set(),
 };
 
-function buildFilterOptions(hands: SavedHand[], enableStud: boolean, enableRazz: boolean, enableStudHilo: boolean, enableBadugi: boolean) {
+function buildFilterOptions(hands: SavedHand[], enableStud: boolean, enableRazz: boolean, enableStudHilo: boolean, enableBadugi: boolean, enableDrawmaha: boolean) {
   const venues = new Set<string>();
   const stakes = new Set<string>();
   const tags = new Set<string>();
@@ -1447,7 +1449,7 @@ function buildFilterOptions(hands: SavedHand[], enableStud: boolean, enableRazz:
       { value: "yes", label: "Multiway" },
       { value: "no", label: "Heads-up" },
     ],
-    gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo, enableBadugi),
+    gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo, enableBadugi, enableDrawmaha),
     doubleBoard: [
       { value: "single", label: "Single board" },
       { value: "double", label: "Double board" },

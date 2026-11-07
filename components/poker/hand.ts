@@ -10,6 +10,7 @@ import {
   type SingleDrawReplayState,
 } from "./single-draw-replay";
 import { studToReplay, type StudReplayState } from "./stud-replay";
+import { drawmahaToReplay, type DrawmahaReplayState } from "./drawmaha-replay";
 import type { StudLimitRules, StudStreet } from "./stud-engine";
 import {
   gameDefinitionOf,
@@ -45,6 +46,10 @@ export function potTypeOf(h: SavedHand): PotType | "—" {
   // Stud has no preflop pot classification. Its legacy row value is a
   // compatibility container, not an LP/SRP classification.
   if (h._full?.game?.family === "stud") return "—";
+  if (h._full?.game?.family === "drawmaha") {
+    const actions = h._full.timeline?.flatMap((event): Action[] => event.type === "action" && event.round === "preflop" ? [{ street: "preflop", seat: event.seat, action: event.action, amount: event.amount }] : []) ?? [];
+    return derivePotType(actions);
+  }
   if (h._full?.game?.family === "draw") {
     if (!h._full.timeline) return h.type;
     const raises = h._full.timeline.filter(
@@ -153,7 +158,7 @@ export function isMultiway(args: {
 export type ReplayStep = {
   // Historical field name; draw/Stud steps carry native round ids, never fake
   // preflop/flop/turn/river values. Community replay behavior is unchanged.
-  street: Street | "showdown" | SingleDrawReplayRound | StudStreet;
+  street: Street | "showdown" | SingleDrawReplayRound | StudStreet | "flop-draw";
   label: string;
   pot: number;
   active?: number;
@@ -181,6 +186,7 @@ export type ReplayStep = {
   // Consumers must use this snapshot rather than the final saved cards.
   draw?: SingleDrawReplayState;
   stud?: StudReplayState;
+  drawmaha?: DrawmahaReplayState;
 };
 
 export type ReplayHand = {
@@ -232,6 +238,7 @@ export function recordedToHand(rec: SavedHand): ReplayHand | null {
   const family = gameDefinitionOf(f).family;
   if (family === "stud") return studToReplay(rec);
   if (family === "draw") return singleDrawToReplay(rec);
+  if (family === "drawmaha") return drawmahaToReplay(rec);
   const posNames = POSITION_NAMES[f.playerCount] || [];
 
   const heroPos = f.heroPosition ?? 0;

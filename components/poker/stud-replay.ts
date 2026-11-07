@@ -139,6 +139,7 @@ export function studToReplay(rec: SavedHand): StudReplayHand | null {
 
   for (let index = 0; index < full.timeline.length; index++) {
     const event = full.timeline[index];
+    if (event.type === "board" || event.type === "draw-choice") throw new Error("Drawmaha events cannot appear in Stud");
     if (typeof event.id !== "string" || !event.id || eventIds.has(event.id)) throw new Error("Stud timeline event ids must be unique");
     eventIds.add(event.id);
     if (event.type !== "shared-deal" && (!Number.isInteger(event.seat) || event.seat < 0 || event.seat >= state.playerCount)) throw new Error("Invalid Stud timeline seat");

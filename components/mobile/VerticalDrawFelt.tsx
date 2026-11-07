@@ -9,6 +9,7 @@ import { getSeatCoords } from "./VerticalFelt";
 import type { DrawVariant } from "@/components/poker/game-format";
 import { isFixedLimitDraw } from "@/components/poker/game-format";
 import { drawGameLabel, drawRankLabel } from "@/components/poker/single-draw-ui";
+import DrawmahaBoard from "@/components/poker/DrawmahaBoard";
 
 /** Five stable slots; missing cards and anonymous backs remain distinct. */
 export function MobileDrawCards({ slots, previousSlots, hero = true, selected = [], onSlot, discarding = false, labelPrefix = "Hero card" }: {
@@ -52,9 +53,10 @@ export function MobileDrawCards({ slots, previousSlots, hero = true, selected = 
 export default function VerticalDrawFelt({ players, heroSeat, cards, previousCards, pot, round, active,
   committed = {}, bets = {}, folded = [], mucked = [], labels = {}, winnings = {}, selected,
   onHeroCardSlot, discarding, onEditSeat,
-  variant = "2-7_SINGLE_DRAW",
+  variant = "2-7_SINGLE_DRAW", gameLabel, board,
 }: {
   variant?: DrawVariant;
+  gameLabel?: string; board?: string[];
   players: { seat: number; name: string; stack: number }[]; heroSeat: number;
   cards: Record<number, DrawReplayCard[]>; previousCards?: Record<number, DrawReplayCard[]>;
   pot: number; round: string; active?: number | null; committed?: Record<number, number>;
@@ -71,14 +73,15 @@ export default function VerticalDrawFelt({ players, heroSeat, cards, previousCar
     8: [{ left: 50, top: 92 }, { left: 14, top: 58 }, { left: 14, top: 38 }, { left: 14, top: 18 }, { left: 50, top: 13 }, { left: 86, top: 18 }, { left: 86, top: 38 }, { left: 86, top: 58 }],
   };
   const coords = denseRows[count] ?? getSeatCoords(count);
-  return <div className="relative w-full h-full rounded-3xl overflow-hidden" aria-label={variant === "BADUGI" ? "Badugi table" : variant === "2-7_TRIPLE_DRAW" ? "Triple Draw table" : "Single Draw table"} style={{
+  return <div className="relative w-full h-full rounded-3xl overflow-hidden" aria-label={board ? "Drawmaha table" : variant === "BADUGI" ? "Badugi table" : variant === "2-7_TRIPLE_DRAW" ? "Triple Draw table" : "Single Draw table"} style={{
     background: "radial-gradient(ellipse 70% 95% at 50% 50%, var(--smh-mobile-felt-top) 0%, var(--smh-mobile-felt-bottom) 100%)",
     boxShadow: "0 4px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06)",
   }}>
     <div className="absolute left-1/2 top-[43%] -translate-x-1/2 text-center pointer-events-none">
-      <p className="text-[9px] uppercase tracking-[.12em] text-emerald-100/45 whitespace-nowrap">{isFixedLimitDraw(variant) ? "Fixed-limit" : "No-limit"}{count >= 5 ? <br /> : " "}{drawGameLabel(variant)}</p>
-      <p className="text-2xl font-semibold tabular-nums text-white mt-1">${pot.toLocaleString()}</p>
+      <p className="text-[9px] uppercase tracking-[.12em] text-emerald-100/45 whitespace-nowrap">{board && count >= 5 ? <>Fixed-limit<br />Drawmaha Hi</> : gameLabel ?? <>{isFixedLimitDraw(variant) ? "Fixed-limit" : "No-limit"}{count >= 5 ? <br /> : " "}{drawGameLabel(variant)}</>}</p>
+      <p className="text-2xl font-semibold tabular-nums text-white mt-1">${pot.toLocaleString("en-US", { maximumFractionDigits: 8 })}</p>
       <p className="text-[10px] uppercase tracking-[.15em] text-white/40 mt-1">{round}</p>
+      {board && <div className="mt-2"><DrawmahaBoard cards={board} mobile /></div>}
     </div>
     {players.map((player) => {
       const visual = (player.seat - heroSeat + count) % count;
@@ -86,11 +89,14 @@ export default function VerticalDrawFelt({ players, heroSeat, cards, previousCar
       const hero = player.seat === heroSeat;
       const out = folded.includes(player.seat) || mucked.includes(player.seat);
       const position = POSITION_NAMES[count][player.seat];
+      const amount = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 8 });
+      const bubble = (winnings[player.seat] ?? 0) > 0 ? `Wins $${amount(winnings[player.seat])}` : labels[player.seat] || (bets[player.seat] ? `$${amount(bets[player.seat])}` : "");
       const plate = <>
         <div className="text-[9px] leading-[10px] text-zinc-400 font-semibold">{position}{hero && <span className="ml-1 text-emerald-300">YOU</span>}{player.seat === 0 && <span className="ml-1 inline-flex rounded-full bg-zinc-100 text-zinc-900 w-3 h-3 items-center justify-center text-[8px]">D</span>}</div>
         <div className="text-[11px] leading-[13px] font-medium text-zinc-100 truncate">{out ? folded.includes(player.seat) ? "Folded" : "Mucked" : player.name || position}</div>
-        <div className="font-mono text-[11px] leading-[13px] text-emerald-300">${Math.max(0, player.stack - (committed[player.seat] ?? 0)).toLocaleString()}</div>
-        {!out && drawRankLabel(variant, cards[player.seat]) && <div className="text-[8px] leading-[11px] text-amber-200/90 whitespace-nowrap">{drawRankLabel(variant, cards[player.seat])}</div>}
+        <div className="font-mono text-[11px] leading-[13px] text-emerald-300">${Math.max(0, player.stack - (committed[player.seat] ?? 0)).toLocaleString("en-US", { maximumFractionDigits: 8 })}</div>
+        {!out && !board && drawRankLabel(variant, cards[player.seat]) && <div className="text-[8px] leading-[11px] text-amber-200/90 whitespace-nowrap">{drawRankLabel(variant, cards[player.seat])}</div>}
+        {hero && board && !out && bubble && <div className="mt-1 text-[10px] leading-[13px] font-mono text-emerald-100">{bubble}</div>}
       </>;
       return <div key={player.seat} className="absolute flex flex-col items-center" style={{
         left: hero ? "50%" : `clamp(48px, ${coord.left}%, calc(100% - 48px))`,
@@ -101,8 +107,8 @@ export default function VerticalDrawFelt({ players, heroSeat, cards, previousCar
           selected={hero ? selected : undefined} onSlot={hero ? onHeroCardSlot : undefined} discarding={hero && discarding} /></div>}
         {onEditSeat ? <button type="button" aria-label={`Edit ${position} player`} onClick={() => onEditSeat(player.seat)} className="w-[92px] min-h-11 rounded-xl border border-white/15 bg-zinc-950/90 px-2 py-[3px]">{plate}</button>
           : <div className={`w-[92px] min-h-11 rounded-xl border px-2 py-[3px] text-center ${active === player.seat && !out ? "bg-zinc-950 border-emerald-300 ring-2 ring-emerald-400/25" : "bg-zinc-950/90 border-white/15"}`} style={{ opacity: out ? .4 : 1 }}>{plate}</div>}
-        {((winnings[player.seat] ?? 0) > 0 || labels[player.seat] || bets[player.seat]) && !out && <span className={`absolute whitespace-nowrap rounded-md bg-zinc-950/95 border border-white/15 px-2 py-1 text-[10px] font-mono text-emerald-100 ${hero ? "bottom-full mb-[94px]" : "top-full mt-1"}`}>
-          {(winnings[player.seat] ?? 0) > 0 ? `Wins $${winnings[player.seat]}` : labels[player.seat] || `$${bets[player.seat]}`}
+        {bubble && !out && (!hero || !board) && <span className={`absolute whitespace-nowrap rounded-md bg-zinc-950/95 border border-white/15 px-2 py-1 text-[10px] font-mono text-emerald-100 ${hero ? "bottom-full mb-[94px]" : "top-full mt-1"}`}>
+          {bubble}
         </span>}
       </div>;
     })}

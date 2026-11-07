@@ -172,6 +172,14 @@ After the initial setup, every subsequent deploy is automatic:
 
 ## What to do if something breaks
 
+For the verified Drawmaha Hi release, add `ENABLE_DRAWMAHA_HIGH=true` separately
+in each intended Vercel environment, then redeploy. The local setting does not
+enable Preview or Production. Keep migration `0005_fractional_hand_results.sql`
+applied; Drawmaha needs no additional database migration. Before production,
+check recording, save/reload, both payout halves, game filters and
+private → public → private access in that environment. See README for the
+agreed 0–5 draw procedure and split-pot rules.
+
 | Symptom | Likely cause |
 |---|---|
 | Page loads but auth redirects to a 404 or "not allowed" | Redirect allowlist (step 3) missing the production URL |

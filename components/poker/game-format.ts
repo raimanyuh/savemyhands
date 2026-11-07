@@ -8,7 +8,7 @@ import type { ActionType, GameType } from "./engine";
 export const CURRENT_HAND_SCHEMA_VERSION = 2 as const;
 export type HandSchemaVersion = 1 | typeof CURRENT_HAND_SCHEMA_VERSION;
 
-export type GameFamily = "community" | "draw" | "stud";
+export type GameFamily = "community" | "draw" | "stud" | "drawmaha";
 export type BettingStructure = "NL" | "PL" | "FL";
 export type CommunityVariant = GameType;
 export type DrawVariant = "2-7_SINGLE_DRAW" | "2-7_TRIPLE_DRAW" | "BADUGI";
@@ -43,7 +43,8 @@ export type StudGameDefinition = {
 export type GameDefinition =
   | CommunityGameDefinition
   | DrawGameDefinition
-  | StudGameDefinition;
+  | StudGameDefinition
+  | { family: "drawmaha"; variant: "DRAWMAHA_HIGH"; bettingStructure: "FL" };
 
 export type CardId = string;
 export type CardVisibility = "up" | "down";
@@ -63,6 +64,17 @@ type TimelineEventBase = {
 };
 
 export type HandTimelineEvent =
+  | (TimelineEventBase & {
+      type: "board";
+      cards: CardId[];
+    })
+  | (TimelineEventBase & {
+      type: "draw-choice";
+      seat: number;
+      count: number;
+      discardIndexes?: number[];
+      discardedCards?: CardId[];
+    })
   | (TimelineEventBase & {
       type: "forced-bet";
       seat: number;

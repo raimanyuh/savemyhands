@@ -82,6 +82,7 @@ export function singleDrawSizing(state: SingleDrawState, betting: DerivedDrawBet
 }
 
 export function drawRoundLabel(round: string, state?: SingleDrawState): string {
+  if (round === "flop-draw") return "Flop draw";
   if (/^(third|fourth|fifth|sixth|seventh)-street$/.test(round)) return round[0].toUpperCase() + round.slice(1).replace("-", " ");
   if (state && drawCountForVariant(state.variant) === 3) {
     if (round === "draw") return `Draw ${state.drawNumber} of 3`;
@@ -89,7 +90,7 @@ export function drawRoundLabel(round: string, state?: SingleDrawState): string {
   }
   if (/^draw-[123]$/.test(round)) return `Draw ${round.slice(-1)}`;
   if (/^postdraw-[123]$/.test(round)) return `After draw ${round.slice(-1)}`;
-  return ({ "initial-deal": "Deal", setup: "Setup", predraw: "Predraw", draw: "Draw",
+  return ({ "initial-deal": "Deal", setup: "Setup", preflop: "Preflop", flop: "Flop", turn: "Turn", river: "River", predraw: "Predraw", draw: "Draw",
     "draw-1": "Draw", postdraw: "Postdraw", showdown: "Showdown", done: "Result" } as Record<string, string>)[round] ?? round;
 }
 

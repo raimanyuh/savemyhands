@@ -19,6 +19,7 @@ export default function DashboardShell({
   enableRazz = false,
   enableStudHilo = false,
   enableBadugi = false,
+  enableDrawmaha = false,
 }: {
   initialUsername: string | null;
   signOutAction?: () => void | Promise<void>;
@@ -27,6 +28,7 @@ export default function DashboardShell({
   enableRazz?: boolean;
   enableStudHilo?: boolean;
   enableBadugi?: boolean;
+  enableDrawmaha?: boolean;
 }) {
   const { isMobile } = useIsMobile();
   if (isMobile) {
@@ -38,7 +40,7 @@ export default function DashboardShell({
         enableStud={enableStud}
         enableRazz={enableRazz}
         enableStudHilo={enableStudHilo}
-        enableBadugi={enableBadugi}
+        enableBadugi={enableBadugi} enableDrawmaha={enableDrawmaha}
       />
     );
   }
@@ -50,7 +52,7 @@ export default function DashboardShell({
       enableStud={enableStud}
       enableRazz={enableRazz}
       enableStudHilo={enableStudHilo}
-      enableBadugi={enableBadugi}
+      enableBadugi={enableBadugi} enableDrawmaha={enableDrawmaha}
     />
   );
 }

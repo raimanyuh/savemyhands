@@ -35,6 +35,7 @@ export type SetupSheetProps = {
   onSelectRazz?: () => void;
   onSelectStudHilo?: () => void;
   onSelectBadugi?: () => void;
+  onSelectDrawmaha?: () => void;
 };
 
 export function SetupSheet({
@@ -47,6 +48,7 @@ export function SetupSheet({
   onSelectRazz,
   onSelectStudHilo,
   onSelectBadugi,
+  onSelectDrawmaha,
 }: SetupSheetProps) {
   const {
     playerCount,
@@ -181,6 +183,7 @@ export function SetupSheet({
         {setupOnly && onSelectSingleDraw && <button type="button" onClick={onSelectSingleDraw} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">2–7 Single / Triple Draw</button>}
         {setupOnly && onSelectStud && <button type="button" onClick={onSelectStud} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Seven-Card Stud High</button>}
         {setupOnly && onSelectRazz && <button type="button" onClick={onSelectRazz} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Razz</button>}
+        {setupOnly && onSelectDrawmaha && <button type="button" onClick={onSelectDrawmaha} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">5-Card Drawmaha Hi</button>}
         {setupOnly && onSelectBadugi && <button type="button" onClick={onSelectBadugi} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Badugi</button>}
         {setupOnly && onSelectStudHilo && <button type="button" onClick={onSelectStudHilo} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Stud Hi/Lo 8</button>}
         <Row label="Game">

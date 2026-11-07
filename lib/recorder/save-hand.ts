@@ -16,6 +16,7 @@
 import { saveHandAction } from "@/lib/hands/actions";
 import { buildSingleDrawHand, type BuildSingleDrawHandArgs } from "./single-draw-hand";
 import { buildStudHand, type BuildStudHandArgs } from "./stud-hand";
+import { buildDrawmahaHand, type BuildDrawmahaHandArgs } from "./drawmaha-hand";
 import {
   derivePotType,
   isMultiway,
@@ -59,6 +60,11 @@ export async function buildAndSaveSingleDrawHand(
   args: BuildSingleDrawHandArgs,
 ): Promise<BuildAndSaveResult> {
   const saved = await saveHandAction(buildSingleDrawHand(args));
+  return { id: saved.id };
+}
+
+export async function buildAndSaveDrawmahaHand(args: BuildDrawmahaHandArgs): Promise<BuildAndSaveResult> {
+  const saved = await saveHandAction(buildDrawmahaHand(args));
   return { id: saved.id };
 }
 

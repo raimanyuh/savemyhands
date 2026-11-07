@@ -823,7 +823,7 @@ function HandListRow({
         {potTypeOf(hand)}
       </span>
       <div className="flex flex-col gap-0.5">
-        {hand._full?.game && hand._full.game.family !== "community" ? <span className="text-xs text-zinc-600">—</span> : <><div className="flex items-center gap-0.5">
+        {hand._full?.game && hand._full.game.family !== "community" && hand._full.game.family !== "drawmaha" ? <span className="text-xs text-zinc-600">—</span> : <><div className="flex items-center gap-0.5">
           {hand.board.map((c, i) => (
             <MiniCard key={i} card={c} />
           ))}
@@ -952,6 +952,7 @@ export default function Dashboard({
   enableRazz = false,
   enableStudHilo = false,
   enableBadugi = false,
+  enableDrawmaha = false,
 }: {
   // The signed-in user's @username, or null if they haven't picked one yet.
   initialUsername: string | null;
@@ -962,6 +963,7 @@ export default function Dashboard({
   enableRazz?: boolean;
   enableStudHilo?: boolean;
   enableBadugi?: boolean;
+  enableDrawmaha?: boolean;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -1044,13 +1046,13 @@ export default function Dashboard({
         { value: "yes", label: "Multiway" },
         { value: "no", label: "Heads-up" },
       ],
-      gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo, enableBadugi),
+      gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo, enableBadugi, enableDrawmaha),
       doubleBoard: [
         { value: "single", label: "Single board" },
         { value: "double", label: "Double board" },
       ],
     };
-  }, [hands, enableStud, enableRazz, enableStudHilo, enableBadugi]);
+  }, [hands, enableStud, enableRazz, enableStudHilo, enableBadugi, enableDrawmaha]);
 
   const filtered = useMemo(() => {
     return hands.filter((h) => {
