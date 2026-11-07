@@ -1,5 +1,8 @@
 import { applyKnownDraw } from "./draw-engine";
 import { determineDeuceToSevenWinners } from "./draw-eval";
+import { determineBadugiWinners } from "./badugi-eval";
+import { drawCardCount, isFixedLimitDraw, type DrawVariant } from "./game-format";
+import { drawCountForVariant } from "./draw-engine";
 import type { CardVisibility, HandTimelineEvent } from "./game-format";
 import type { ReplayHand, ReplayStep, SavedHand } from "./hand";
 import { POSITION_NAMES } from "./lib";
@@ -62,6 +65,7 @@ function resolvePots(
   survivors: number[],
   shown: Map<number, string[]>,
   mucked: Set<number>,
+  variant: DrawVariant,
 ): DrawPotAward[] | null {
   if (survivors.length === 1) {
     return [{
@@ -101,7 +105,7 @@ function resolvePots(
       .map((seat) => ({ seat, cards: shown.get(seat)! }));
     // A muck concedes eligibility; it never invents a winning hidden hand.
     if (!contestants.length) return null;
-    awards.push({ ...pot, winners: determineDeuceToSevenWinners(contestants).winners });
+    awards.push({ ...pot, winners: (variant === "BADUGI" ? determineBadugiWinners(contestants) : determineDeuceToSevenWinners(contestants)).winners });
   }
   return awards.length ? awards : null;
 }
@@ -115,9 +119,10 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
   const f = rec._full;
   if (!f || f.schemaVersion !== 2 || f.game?.family !== "draw" || !f.timeline?.length ||
       !((f.game.variant === "2-7_SINGLE_DRAW" && f.game.bettingStructure === "NL") ||
-        (f.game.variant === "2-7_TRIPLE_DRAW" && f.game.bettingStructure === "FL"))) return null;
+        ((f.game.variant === "2-7_TRIPLE_DRAW" || f.game.variant === "BADUGI") && f.game.bettingStructure === "FL"))) return null;
 
   const heroSeat = f.heroPosition ?? 0;
+  const cardCount = drawCardCount(f.game.variant);
   const posNames = POSITION_NAMES[f.playerCount] ?? [];
   const posOf = (seat: number) => posNames[seat] ?? `S${seat + 1}`;
   const cards: Record<number, DrawReplayCard[]> = {};
@@ -129,7 +134,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
   const discards: { round: number; cards: string[] }[] = [];
   const steps: SingleDrawReplayStep[] = [];
   for (let seat = 0; seat < f.playerCount; seat++) {
-    cards[seat] = Array.from({ length: 5 }, () => ({ present: false, visibility: "down" }));
+    cards[seat] = Array.from({ length: cardCount }, () => ({ present: false, visibility: "down" }));
   }
   let round: SingleDrawReplayRound = "initial-deal";
   let bets: Record<number, number> = {};
@@ -186,7 +191,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
     if (!Number.isInteger(event.seat) || event.seat < 0 || event.seat >= f.playerCount) {
       throw new Error(`Invalid timeline seat: ${event.seat}`);
     }
-    const rounds = f.game.variant === "2-7_TRIPLE_DRAW"
+    const rounds = drawCountForVariant(f.game.variant) === 3
       ? ["initial-deal", "predraw", "draw-1", "postdraw-1", "draw-2", "postdraw-2", "draw-3", "postdraw-3", "showdown"]
       : ["initial-deal", "predraw", "draw-1", "postdraw", "showdown"];
     if (!rounds.includes(event.round)) {
@@ -202,7 +207,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
     const name = posOf(seat);
     const detail = { kind: event.type, eventId: event.id };
     if (event.type === "deal") {
-      if (!Number.isInteger(event.cardIndex) || event.cardIndex < 0 || event.cardIndex >= 5) {
+      if (!Number.isInteger(event.cardIndex) || event.cardIndex < 0 || event.cardIndex >= cardCount) {
         throw new Error("Invalid deal slot");
       }
       const card = seat === heroSeat || event.visibility === "up" ? event.card : undefined;
@@ -234,7 +239,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
         const bbSeat = f.playerCount === 2 ? 1 : 2;
         const ableToBet = f.players.filter((player, index) => player.stack >
           (index === sbSeat ? f.sb : index === bbSeat ? f.bb : 0)).length;
-        lastBet = f.game.variant === "2-7_TRIPLE_DRAW" ? ableToBet >= 2 ? f.bb : Math.max(...Object.values(bets)) : bets[seat] ?? 0;
+        lastBet = isFixedLimitDraw(f.game.variant) ? ableToBet >= 2 ? f.bb : Math.max(...Object.values(bets)) : bets[seat] ?? 0;
       } else lastBet = Math.max(lastBet, bets[seat] ?? 0);
       if (event.type === "forced-bet") {
         emit(`${name} posts ${event.kind === "small-blind" ? "small" : "big"} blind $${delta}`,
@@ -251,7 +256,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
       }
     } else if (event.type === "draw") {
       if (!round.startsWith("draw-")) throw new Error("Draw decision belongs to a draw round");
-      if (!Number.isInteger(event.count) || event.count < 0 || event.count > 5) {
+      if (!Number.isInteger(event.count) || event.count < 0 || event.count > cardCount) {
         throw new Error("Invalid draw count");
       }
       if (event.count === 0) {
@@ -263,7 +268,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
       let replacements: string[] | undefined;
       const number = Number(round.slice(-1));
       if (event.reshuffleBefore) {
-        if (f.game.variant !== "2-7_TRIPLE_DRAW") throw new Error("Reshuffle markers require Triple Draw");
+        if (drawCountForVariant(f.game.variant) !== 3) throw new Error("Reshuffle markers require Triple Draw");
         const held = new Set(Object.entries(cards).flatMap(([seat, slots]) => folded.has(Number(seat)) ? [] : slots.flatMap((slot) => slot.card ? [slot.card] : [])));
         for (const previous of discards) if (previous.round < number) {
           for (const card of previous.cards) if (!held.has(card)) knownCards.delete(card);
@@ -281,6 +286,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
         }
         const result = applyKnownDraw({
           cards: current as string[],
+          cardCount,
           discardIndexes: event.discardIndexes,
           replacementCards: event.replacementCards,
           unavailableCards: knownCards,
@@ -293,7 +299,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
         discards.push({ round: number, cards: result.discardedCards });
       } else {
         // Animate anonymous backs only; count is the sole public information.
-        indexes = Array.from({ length: event.count }, (_, i) => 5 - event.count + i);
+        indexes = Array.from({ length: event.count }, (_, i) => cardCount - event.count + i);
       }
       for (const index of indexes) cards[seat][index] = { present: false, visibility: "down" };
       emit(`${name} discards ${event.count}`, { ...detail, stage: "discard", count: event.count, cardIndexes: [...indexes] }, { active: seat });
@@ -311,8 +317,8 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
       if (round !== "showdown" || folded.has(seat) || mucked.has(seat)) {
         throw new Error("Only a live hand can show at showdown");
       }
-      if (event.cards.length !== 5 || new Set(event.cards).size !== 5) {
-        throw new Error("A shown draw hand needs 5 unique cards");
+      if (event.cards.length !== cardCount || new Set(event.cards).size !== cardCount) {
+        throw new Error(`A shown draw hand needs ${cardCount} unique cards`);
       }
       const ownCards = new Set(cards[seat].flatMap((slot) => slot.card ? [slot.card] : []));
       if (event.cards.some((card) => knownCards.has(card) && !ownCards.has(card))) {
@@ -337,7 +343,7 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
   round = "showdown";
   bets = {};
   const survivors = f.players.map((_, seat) => seat).filter((seat) => !folded.has(seat));
-  const awards = resolvePots(committed, survivors, shown, mucked);
+  const awards = resolvePots(committed, survivors, shown, mucked, f.game.variant);
   const winnings: Record<number, number> = {};
   for (const award of awards ?? []) {
     for (const seat of award.winners) {

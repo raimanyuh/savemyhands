@@ -7,6 +7,8 @@ import { POSITION_NAMES } from "@/components/poker/lib";
 import type { DrawReplayCard } from "@/components/poker/single-draw-replay";
 import { getSeatCoords } from "./VerticalFelt";
 import type { DrawVariant } from "@/components/poker/game-format";
+import { isFixedLimitDraw } from "@/components/poker/game-format";
+import { drawGameLabel, drawRankLabel } from "@/components/poker/single-draw-ui";
 
 /** Five stable slots; missing cards and anonymous backs remain distinct. */
 export function MobileDrawCards({ slots, previousSlots, hero = true, selected = [], onSlot, discarding = false, labelPrefix = "Hero card" }: {
@@ -31,7 +33,7 @@ export function MobileDrawCards({ slots, previousSlots, hero = true, selected = 
           : slot.present ? card ?? "Hidden card" : "Empty card slot";
       const style: CSSProperties = {
         left: step * index, top: 0, width, height, zIndex: index,
-        transform: `translateY(${discard ? -10 : 0}px) rotate(${hero ? 0 : (index - 2) * 5}deg)`,
+        transform: `translateY(${discard ? -10 : 0}px) rotate(${hero ? 0 : (index - (slots.length - 1) / 2) * 5}deg)`,
         transformOrigin: "center bottom",
       };
       const content = <>
@@ -69,12 +71,12 @@ export default function VerticalDrawFelt({ players, heroSeat, cards, previousCar
     8: [{ left: 50, top: 92 }, { left: 14, top: 58 }, { left: 14, top: 38 }, { left: 14, top: 18 }, { left: 50, top: 13 }, { left: 86, top: 18 }, { left: 86, top: 38 }, { left: 86, top: 58 }],
   };
   const coords = denseRows[count] ?? getSeatCoords(count);
-  return <div className="relative w-full h-full rounded-3xl overflow-hidden" aria-label={variant === "2-7_TRIPLE_DRAW" ? "Triple Draw table" : "Single Draw table"} style={{
+  return <div className="relative w-full h-full rounded-3xl overflow-hidden" aria-label={variant === "BADUGI" ? "Badugi table" : variant === "2-7_TRIPLE_DRAW" ? "Triple Draw table" : "Single Draw table"} style={{
     background: "radial-gradient(ellipse 70% 95% at 50% 50%, var(--smh-mobile-felt-top) 0%, var(--smh-mobile-felt-bottom) 100%)",
     boxShadow: "0 4px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06)",
   }}>
     <div className="absolute left-1/2 top-[43%] -translate-x-1/2 text-center pointer-events-none">
-      <p className="text-[9px] uppercase tracking-[.12em] text-emerald-100/45 whitespace-nowrap">{variant === "2-7_TRIPLE_DRAW" ? "Fixed-limit" : "No-limit"} 2–7{count >= 5 ? <br /> : " "}{variant === "2-7_TRIPLE_DRAW" ? "Triple" : "Single"} Draw</p>
+      <p className="text-[9px] uppercase tracking-[.12em] text-emerald-100/45 whitespace-nowrap">{isFixedLimitDraw(variant) ? "Fixed-limit" : "No-limit"}{count >= 5 ? <br /> : " "}{drawGameLabel(variant)}</p>
       <p className="text-2xl font-semibold tabular-nums text-white mt-1">${pot.toLocaleString()}</p>
       <p className="text-[10px] uppercase tracking-[.15em] text-white/40 mt-1">{round}</p>
     </div>
@@ -88,6 +90,7 @@ export default function VerticalDrawFelt({ players, heroSeat, cards, previousCar
         <div className="text-[9px] leading-[10px] text-zinc-400 font-semibold">{position}{hero && <span className="ml-1 text-emerald-300">YOU</span>}{player.seat === 0 && <span className="ml-1 inline-flex rounded-full bg-zinc-100 text-zinc-900 w-3 h-3 items-center justify-center text-[8px]">D</span>}</div>
         <div className="text-[11px] leading-[13px] font-medium text-zinc-100 truncate">{out ? folded.includes(player.seat) ? "Folded" : "Mucked" : player.name || position}</div>
         <div className="font-mono text-[11px] leading-[13px] text-emerald-300">${Math.max(0, player.stack - (committed[player.seat] ?? 0)).toLocaleString()}</div>
+        {!out && drawRankLabel(variant, cards[player.seat]) && <div className="text-[8px] leading-[11px] text-amber-200/90 whitespace-nowrap">{drawRankLabel(variant, cards[player.seat])}</div>}
       </>;
       return <div key={player.seat} className="absolute flex flex-col items-center" style={{
         left: hero ? "50%" : `clamp(48px, ${coord.left}%, calc(100% - 48px))`,

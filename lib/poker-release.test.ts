@@ -10,6 +10,8 @@ import { dashboardGameOptions, HeroCardsPreview } from "@/components/poker/dashb
 import { recordedToHand, type SavedHand } from "@/components/poker/hand";
 import { buildStudHand } from "./recorder/stud-hand";
 import { SAMPLE_HAND_ID, getSampleHand } from "./sample-hand";
+import { initialSingleDrawState, setSingleDrawStartingCards, startSingleDrawHand, recordSingleDrawAction, advanceSingleDrawPhase } from "@/components/poker/single-draw-engine";
+import { buildSingleDrawHand } from "./recorder/single-draw-hand";
 
 const mocks = vi.hoisted(() => ({ getUser: vi.fn(), getHandForViewing: vi.fn(), listMyHands: vi.fn(), getMyProfile: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: mocks.getUser } }) }));
@@ -45,6 +47,7 @@ beforeEach(() => {
   vi.stubEnv("ENABLE_STUD_HIGH", "");
   vi.stubEnv("ENABLE_RAZZ", "");
   vi.stubEnv("ENABLE_STUD_HILO_8", "");
+  vi.stubEnv("ENABLE_BADUGI", "");
   mocks.getUser.mockResolvedValue({ data: { user: { id: "owner" } } });
   mocks.getHandForViewing.mockResolvedValue({ hand: studHand(), isOwner: true, isAuthenticated: true, ownerUsername: "owner" });
   mocks.listMyHands.mockResolvedValue([]);
@@ -53,6 +56,33 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
 
 describe("Stud release routing", () => {
+  it("independently gates Badugi entry, routes, metadata, filters and four-card social previews", async () => {
+    let state = initialSingleDrawState({ variant: "BADUGI", playerCount: 2 });
+    state = startSingleDrawHand(setSingleDrawStartingCards(state, 0, ["A♠", "2♥", "3♦", "4♣"]));
+    state = advanceSingleDrawPhase(recordSingleDrawAction(state, { seat: 0, action: "fold" }));
+    const hand = { ...buildSingleDrawHand({ state, name: "Badugi release check", date: "2026-11-07" }), id: "badugicheck" };
+    mocks.getHandForViewing.mockResolvedValue({ hand, isOwner: true, isAuthenticated: true });
+    expect((await RecordPage()).props.enableBadugi).toBe(false);
+    expect((await DashboardPage()).props.enableBadugi).toBe(false);
+    await expect(HandPage(params)).rejects.toThrow("NOT_FOUND");
+    expect(await generateMetadata(params)).toEqual({ title: "Hand" });
+    expect(await ogHtml()).not.toContain("Badugi release check");
+    expect(dashboardGameOptions().some((option) => option.value === "BADUGI")).toBe(false);
+    vi.stubEnv("ENABLE_BADUGI", "true");
+    expect((await RecordPage()).props).toMatchObject({ enableBadugi: true, enableStud: false, enableRazz: false });
+    expect((await DashboardPage()).props.enableBadugi).toBe(true);
+    expect((await HandPage(params)).props.hand.game).toMatchObject({ variant: "BADUGI", bettingStructure: "FL" });
+    expect(await generateMetadata(params)).toEqual({ title: "Badugi release check" });
+    const html = await ogHtml();
+    expect(html).toContain("Badugi");
+    expect(html).not.toContain("Preflop");
+    expect(html).not.toContain(">Board<");
+    const preview = renderToStaticMarkup(createElement(HeroCardsPreview, { hand }));
+    expect((preview.match(/aria-label="Hero card /g) ?? []).length).toBe(4);
+    expect(dashboardGameOptions(false, false, false, true)).toContainEqual({ value: "BADUGI", label: "Badugi" });
+    mocks.getUser.mockResolvedValue({ data: { user: null } });
+    await expect(RecordPage()).rejects.toThrow("REDIRECT:/login");
+  });
   it("keeps recorder and dashboard entry points off by default, then enables both from the server", async () => {
     expect((await RecordPage()).props.enableStud).toBe(false);
     expect((await DashboardPage()).props.enableStud).toBe(false);

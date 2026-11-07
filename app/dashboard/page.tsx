@@ -5,7 +5,7 @@ import { logout } from "@/app/actions/auth";
 import DashboardShell from "@/components/poker/DashboardShell";
 import { listMyHands } from "@/lib/hands/db";
 import { getMyProfile } from "@/lib/profiles/db";
-import { isRazzEnabled, isStudHighEnabled, isStudHiloEnabled } from "@/lib/poker-features";
+import { isRazzEnabled, isStudHighEnabled, isStudHiloEnabled, isBadugiEnabled } from "@/lib/poker-features";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -27,6 +27,7 @@ export default async function DashboardPage() {
       enableStud={isStudHighEnabled()}
       enableRazz={isRazzEnabled()}
       enableStudHilo={isStudHiloEnabled()}
+      enableBadugi={isBadugiEnabled()}
     />
   );
 }

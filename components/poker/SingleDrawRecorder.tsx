@@ -10,6 +10,8 @@ import { useIsSideLayout } from "@/lib/use-is-side-layout";
 import { useIsMobile } from "@/lib/use-is-mobile";
 import MobileSingleDrawRecorder from "@/components/mobile/MobileSingleDrawRecorder";
 import type { ActionType } from "./engine";
+import { drawCardCount } from "./game-format";
+import { drawCountForVariant } from "./draw-engine";
 import { CardRow } from "./CardPicker";
 import DrawTable from "./DrawTable";
 import NumericInput from "./NumericInput";
@@ -23,7 +25,7 @@ import {
 import { changeSingleDrawSetup, drawRoundLabel, drawGameLabel, drawStakesLabel, drawLogEntries, nextDrawPhaseLabel, knownSingleDrawCards, singleDrawSizing, type SingleDrawDraft } from "./single-draw-ui";
 import { useSingleDrawRecorder, type SingleDrawSaveOptions } from "./use-single-draw-recorder";
 
-const emptyHand = () => Array<string | null>(5).fill(null);
+const emptyHand = (count = 5) => Array<string | null>(count).fill(null);
 const primary = "bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold";
 
 function BettingPanel({ state, act }: { state: SingleDrawState; act: (action: ActionType, amount?: number) => void }) {
@@ -81,12 +83,12 @@ function HeroDrawPanel({ state, selected, onClear, onRecord, reshuffleBefore }: 
   return <div className="flex flex-col gap-4">
     {!choosing ? <>
       <p className="text-sm text-zinc-300">Click the cards in your hand to discard them. Keep the rest.</p>
-      <p className="text-xs text-zinc-500">{selected.length ? `Keeping ${5 - selected.length} · drawing ${selected.length}` : "Keeping all five cards"}</p>
+      <p className="text-xs text-zinc-500">{selected.length ? `Keeping ${drawCardCount(state.variant) - selected.length} · drawing ${selected.length}` : `Keeping all ${drawCardCount(state.variant)} cards`}</p>
       <Button className={`h-11 ${primary}`} disabled={reshuffleBefore && !selected.length} onClick={() => {
         if (!selected.length) onRecord([], []);
         else { setReplacements(selected.map(() => null)); setChoosing(true); }
       }}>{selected.length ? `Choose ${selected.length} replacement${selected.length === 1 ? "" : "s"}` : "Stand pat"}</Button>
-      {selected.length > 0 && <Button variant="ghost" onClick={onClear}>Keep all five</Button>}
+      {selected.length > 0 && <Button variant="ghost" onClick={onClear}>Keep all cards</Button>}
     </> : <>
       <p className="text-sm text-zinc-300">Enter {selected.length} replacement{selected.length === 1 ? "" : "s"}. Each goes into its discarded slot.</p>
       <div className="flex justify-center py-3"><CardRow cards={replacements} used={used} autoAdvanceCount={selected.length} size="sm" ariaLabelPrefix="Replacement card" highlight
@@ -99,29 +101,29 @@ function HeroDrawPanel({ state, selected, onClear, onRecord, reshuffleBefore }: 
 }
 
 function ShowHandEditor({ state, seat, onShow, onCancel }: { state: SingleDrawState; seat: number; onShow: (cards: string[]) => void; onCancel: () => void }) {
-  const [cards, setCards] = useState<(string | null)[]>(() => [...(state.players[seat].cards ?? emptyHand())]);
+  const [cards, setCards] = useState<(string | null)[]>(() => [...(state.players[seat].cards ?? emptyHand(drawCardCount(state.variant)))]);
   const used = knownSingleDrawCards(state, seat);
   cards.forEach((card) => { if (card) used.add(card); });
   return <div className="flex flex-col gap-4 p-3 border border-emerald-500/30 rounded-lg">
-    <p className="text-sm font-medium">{POSITION_NAMES[state.playerCount][seat]} shows five cards</p>
-    <div className="flex justify-center"><CardRow cards={cards} used={used} autoAdvanceCount={5} size="sm" ariaLabelPrefix="Shown card" highlight
+    <p className="text-sm font-medium">{POSITION_NAMES[state.playerCount][seat]} shows {drawCardCount(state.variant)} cards</p>
+    <div className="flex justify-center"><CardRow cards={cards} used={used} autoAdvanceCount={drawCardCount(state.variant)} size="sm" ariaLabelPrefix="Shown card" highlight
       onPick={(index, card) => setCards((current) => current.map((value, i) => i === index ? card : value))}
       onClear={(card) => setCards((current) => current.map((value) => value === card ? null : value))} /></div>
     <div className="flex gap-2"><Button variant="ghost" onClick={onCancel}>Cancel</Button><Button className={`flex-1 ${primary}`} disabled={cards.some((card) => !card)} onClick={() => onShow(cards as string[])}>Confirm show</Button></div>
   </div>;
 }
 
-export default function SingleDrawRecorder({ initialDraft, onSwitchGame, onSaveAction, onSavedAction }: {
-  initialDraft: SingleDrawDraft; onSwitchGame: () => void;
+export default function SingleDrawRecorder({ initialDraft, onSwitchGame, onSaveAction, onSavedAction, enableBadugi = false }: {
+  initialDraft: SingleDrawDraft; onSwitchGame: () => void; enableBadugi?: boolean;
 } & SingleDrawSaveOptions) {
   const recorder = useSingleDrawRecorder(initialDraft, { onSaveAction, onSavedAction });
   const { isMobile } = useIsMobile();
-  return isMobile ? <MobileSingleDrawRecorder recorder={recorder} onSwitchGame={onSwitchGame} />
-    : <DesktopSingleDrawRecorder recorder={recorder} onSwitchGame={onSwitchGame} />;
+  return isMobile ? <MobileSingleDrawRecorder recorder={recorder} onSwitchGame={onSwitchGame} enableBadugi={enableBadugi} />
+    : <DesktopSingleDrawRecorder recorder={recorder} onSwitchGame={onSwitchGame} enableBadugi={enableBadugi} />;
 }
 
-function DesktopSingleDrawRecorder({ recorder, onSwitchGame }: {
-  recorder: ReturnType<typeof useSingleDrawRecorder>; onSwitchGame: () => void;
+function DesktopSingleDrawRecorder({ recorder, onSwitchGame, enableBadugi }: {
+  recorder: ReturnType<typeof useSingleDrawRecorder>; onSwitchGame: () => void; enableBadugi: boolean;
 }) {
   const confirm = useConfirm();
   const side = useIsSideLayout();
@@ -141,7 +143,7 @@ function DesktopSingleDrawRecorder({ recorder, onSwitchGame }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const heroCards = state.players[state.heroSeat].cards ?? emptyHand();
+  const heroCards = state.players[state.heroSeat].cards ?? emptyHand(drawCardCount(state.variant));
   const changeSetup = (patch: Parameters<typeof changeSingleDrawSetup>[1]) => apply((current) => changeSingleDrawSetup(current, patch));
   return <Shell header={<Header title="" back="Dashboard" backHref="/dashboard" onBack={() =>
     confirm({ title: "Leave without saving?", message: "Your in-progress recording will be lost.", confirmLabel: "Leave", destructive: true })}
@@ -159,7 +161,7 @@ function DesktopSingleDrawRecorder({ recorder, onSwitchGame }: {
         {setupOpen && setup && <><button type="button" className="fixed inset-0 z-0 cursor-default" aria-label="Dismiss setup" onClick={() => setSetupOpen(false)} />
           <div className="absolute z-10 left-0 top-full mt-2 w-[420px] max-w-[90vw] max-h-[75vh] overflow-y-auto p-4 rounded-xl border border-white/15 bg-zinc-950 shadow-2xl flex flex-col gap-4" role="dialog" aria-label="Draw setup">
           <div className="flex items-center justify-between"><span className="font-medium">Stakes &amp; seats</span><Button variant="ghost" size="icon-sm" aria-label="Close setup" onClick={() => setSetupOpen(false)}><X size={16} /></Button></div>
-          <DrawFormatSettings state={state} onChange={changeSetup} />
+          <DrawFormatSettings enableBadugi={enableBadugi} state={state} onChange={changeSetup} />
           <div className="grid grid-cols-2 gap-3">
             <label className="text-xs text-zinc-400">Players<select aria-label="Players" className="mt-1 h-9 w-full rounded-md border border-white/15 bg-zinc-900 px-2 text-zinc-100" value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
             <label className="text-xs text-zinc-400">Hero position<select aria-label="Hero position" className="mt-1 h-9 w-full rounded-md border border-white/15 bg-zinc-900 px-2 text-zinc-100" value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{positions.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
@@ -177,7 +179,7 @@ function DesktopSingleDrawRecorder({ recorder, onSwitchGame }: {
               committed={committed} bets={betting?.bets} folded={folded} mucked={state.muckedSeats} labels={labels}
               selected={selected} onToggleHero={state.phase === "draw" && drawSeat === state.heroSeat ? (index) => setSelected((current) => current.includes(index) ? current.filter((value) => value !== index) : [...current, index].sort((a,b) => a-b)) : undefined}
               onEditPlayer={setup ? (seat, patch) => apply((current) => updateSingleDrawPlayer(current, seat, patch)) : undefined}
-              heroCards={setup ? <CardRow cards={heroCards} used={knownSingleDrawCards(state)} autoAdvanceCount={5} ariaLabelPrefix="Hero card" highlight
+              heroCards={setup ? <CardRow cards={heroCards} used={knownSingleDrawCards(state)} autoAdvanceCount={drawCardCount(state.variant)} ariaLabelPrefix="Hero card" highlight
                 onPick={(index, card) => apply((current) => setSingleDrawStartingCards(current, current.heroSeat, heroCards.map((value, i) => i === index ? card : value)))}
                 onClear={(card) => apply((current) => setSingleDrawStartingCards(current, current.heroSeat, heroCards.map((value) => value === card ? null : value)))} /> : undefined} />
           </div>
@@ -187,13 +189,13 @@ function DesktopSingleDrawRecorder({ recorder, onSwitchGame }: {
             <div className="flex justify-between items-center"><h2 className="font-semibold text-sm">{activeSeat !== null ? `${positions[activeSeat]}${state.players[activeSeat].name ? ` · ${state.players[activeSeat].name}` : ""} ${state.phase === "draw" ? "to draw" : "to act"}` : drawRoundLabel(state.phase, state)}</h2>
               <Button variant="ghost" size="sm" disabled={!state.history.length || saving} onClick={undo}><RotateCcw size={13} /> Undo</Button></div>
             <fieldset disabled={saving} className="contents">
-              {state.variant === "2-7_TRIPLE_DRAW" && state.phase === "draw" && drawSeat !== null && <div className="flex flex-col gap-1"><Button variant="outline" aria-pressed={reshuffleBefore} disabled={!reshuffleBefore && drawSeat === state.heroSeat && !selected.length} onClick={() => setReshuffleBefore(!reshuffleBefore)}>{reshuffleBefore ? "Reshuffle recorded" : "Deck was reshuffled"}</Button><p className="text-[11px] text-zinc-500">Use only if the dealer reshuffled before this player’s replacements. Earlier draws can return; this draw’s discards stay out.</p></div>}
-              {setup ? <p className="text-sm text-zinc-400">Pick your five starting cards on the table, set the stacks, then start the hand.</p>
+              {drawCountForVariant(state.variant) === 3 && state.phase === "draw" && drawSeat !== null && <div className="flex flex-col gap-1"><Button variant="outline" aria-pressed={reshuffleBefore} disabled={!reshuffleBefore && drawSeat === state.heroSeat && !selected.length} onClick={() => setReshuffleBefore(!reshuffleBefore)}>{reshuffleBefore ? "Reshuffle recorded" : "Deck was reshuffled"}</Button><p className="text-[11px] text-zinc-500">Use only if the dealer reshuffled before this player’s replacements. Earlier draws can return; this draw’s discards stay out.</p></div>}
+              {setup ? <p className="text-sm text-zinc-400">Pick your {drawCardCount(state.variant)} starting cards on the table, set the stacks, then start the hand.</p>
                 : betting && !betting.roundClosed ? <BettingPanel key={`${state.phase}-${state.actions.length}`} state={state} act={(action, amount) => apply((current) => recordSingleDrawAction(current, { seat: betting.activeSeat!, action, amount }))} />
                 : betting ? <><p className="text-sm text-zinc-400">{betting.handOver ? "One player remains." : "Betting is complete."}</p><Button className={primary} onClick={() => apply(advanceSingleDrawPhase)}>{nextDrawPhaseLabel(state, betting.handOver)}<ChevronRight size={14} /></Button></>
                 : state.phase === "draw" ? drawSeat === null ? <Button className={primary} onClick={() => apply(advanceSingleDrawPhase)}>Finish draw <ChevronRight size={14} /></Button>
                   : drawSeat === state.heroSeat ? <HeroDrawPanel key={`${state.history.length}:${selected.join("-")}:${reshuffleBefore}`} state={state} selected={selected} reshuffleBefore={reshuffleBefore} onClear={() => setSelected([])} onRecord={(discardIndexes, replacementCards) => apply((current) => recordSingleDrawDecision(current, { seat: current.heroSeat, count: discardIndexes.length, discardIndexes, replacementCards, reshuffleBefore }))} />
-                  : <><p className="text-sm text-zinc-400">How many cards did this player draw?</p><div className="grid grid-cols-3 gap-2">{[0,1,2,3,4,5].map((count) => <Button key={count} variant="outline" className="h-12" disabled={count === 0 && reshuffleBefore} onClick={() => apply((current) => recordSingleDrawDecision(current, { seat: drawSeat, count, reshuffleBefore }))}>{count === 0 ? "Stand pat" : `Draw ${count}`}</Button>)}</div><p className="text-xs text-zinc-500">Only the public count is recorded.</p></>
+                  : <><p className="text-sm text-zinc-400">How many cards did this player draw?</p><div className="grid grid-cols-3 gap-2">{Array.from({ length: drawCardCount(state.variant) + 1 }, (_, count) => count).map((count) => <Button key={count} variant="outline" className="h-12" disabled={count === 0 && reshuffleBefore} onClick={() => apply((current) => recordSingleDrawDecision(current, { seat: drawSeat, count, reshuffleBefore }))}>{count === 0 ? "Stand pat" : `Draw ${count}`}</Button>)}</div><p className="text-xs text-zinc-500">Only the public count is recorded.</p></>
                 : finished ? <>
                   {editingSeat !== null ? <ShowHandEditor key={`${editingSeat}-${state.history.length}`} state={state} seat={editingSeat} onCancel={() => setEditingSeat(null)} onShow={(shownCards) => apply((current) => setSingleDrawShownCards(current.muckedSeats.includes(editingSeat) ? setSingleDrawMucked(current, editingSeat, false) : current, editingSeat, shownCards))} />
                     : state.players.filter((player) => !folded.includes(player.seat) && state.playerCount - folded.length > 1).map((player) => {

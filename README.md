@@ -35,6 +35,22 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Badugi release flag
+
+`ENABLE_BADUGI=true` enables fixed-limit Badugi recording on desktop/mobile,
+its dashboard filter, replay routes and social previews. It defaults off.
+Set it in the target server environment and restart/redeploy after verification.
+Badugi uses the existing schema-v2 draw payload and numeric result column;
+no new database migration is needed. Existing 2–7 saves retain five cards.
+
+Badugi deals four cards and has three draws (0–4 cards each), with small bets
+before/after draw one and big bets after draws two/three. The largest subset
+with unique ranks and suits wins; equal-sized hands compare highest rank down,
+aces low. Unused cards and suit identity never break ties. The evaluator also
+supports ace-high scoring from five cards for future Badeucy; that game is not
+selectable yet. Sources: [PokerStars](https://www.pokerstars.com/poker/games/badugi/)
+and [BARGE](https://www.barge.org/rulebook/badugi.html).
+
 ## Stud release flags
 
 `ENABLE_STUD_HIGH=true` enables Seven-Card Stud High on the server, including

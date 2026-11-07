@@ -1,4 +1,5 @@
 import { CURRENT_HAND_SCHEMA_VERSION } from "@/components/poker/game-format";
+import { drawCardCount, isFixedLimitDraw } from "@/components/poker/game-format";
 import { potTypeOf, type SavedHand } from "@/components/poker/hand";
 import { POSITION_NAMES } from "@/components/poker/lib";
 import { buildSingleDrawTimeline, type SingleDrawState } from "@/components/poker/single-draw-engine";
@@ -23,7 +24,7 @@ export function buildSingleDrawHand(args: BuildSingleDrawHandArgs): Omit<SavedHa
   const survivors = state.players.filter((player) => !folded.has(player.seat));
   if (survivors.length > 1 && survivors.some((player) =>
     !state.muckedSeats.includes(player.seat) &&
-    (!player.cards || player.cards.length !== 5 || player.cards.some((card) => !card)))) {
+    (!player.cards || player.cards.length !== drawCardCount(state.variant) || player.cards.some((card) => !card)))) {
     throw new Error("Every live hand must show or muck before saving");
   }
   const [year, month, day] = args.date.split("-").map(Number);
@@ -46,7 +47,7 @@ export function buildSingleDrawHand(args: BuildSingleDrawHandArgs): Omit<SavedHa
   const payload: Omit<SavedHand, "id"> = {
     name: args.name?.trim() || "Untitled hand",
     date: date.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "2-digit" }),
-    stakes: state.variant === "2-7_TRIPLE_DRAW" ? `${state.bb}/${state.bb * 2} FL` : `${state.sb}/${state.bb}`,
+    stakes: isFixedLimitDraw(state.variant) ? `${state.bb}/${state.bb * 2} FL` : `${state.sb}/${state.bb}`,
     loc: venue || "—",
     positions: POSITION_NAMES[state.playerCount]?.[state.heroSeat] ?? `S${state.heroSeat + 1}`,
     // Draw-game counterpart of reaching the flop: more than two drew.
@@ -56,8 +57,8 @@ export function buildSingleDrawHand(args: BuildSingleDrawHandArgs): Omit<SavedHa
     tags: [], result: 0, fav: false, notes,
     _full: {
       schemaVersion: CURRENT_HAND_SCHEMA_VERSION,
-      game: { family: "draw", variant: state.variant, bettingStructure: state.variant === "2-7_TRIPLE_DRAW" ? "FL" : "NL" },
-      ...(state.variant === "2-7_TRIPLE_DRAW" ? { drawRules: { ...state.limitRules } } : {}),
+      game: { family: "draw", variant: state.variant, bettingStructure: isFixedLimitDraw(state.variant) ? "FL" : "NL" },
+      ...(isFixedLimitDraw(state.variant) ? { drawRules: { ...state.limitRules } } : {}),
       timeline,
       players: state.players.map((player) => ({
         seat: player.seat, name: player.name, stack: player.stack,

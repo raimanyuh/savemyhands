@@ -15,6 +15,7 @@ import {
   drawCountForVariant,
 } from "./draw-engine";
 import type { CardId, DrawVariant, HandTimelineEvent } from "./game-format";
+import { drawCardCount, isFixedLimitDraw } from "./game-format";
 
 export type SingleDrawPhase =
   | "setup"
@@ -89,12 +90,12 @@ export type DerivedDrawBetting = {
 };
 
 export function drawBettingRounds(state: Pick<SingleDrawCoreState, "variant">): DrawBettingRound[] {
-  return state.variant === "2-7_TRIPLE_DRAW" ? ["predraw", "postdraw-1", "postdraw-2", "postdraw-3"] : ["predraw", "postdraw"];
+  return drawCountForVariant(state.variant) === 3 ? ["predraw", "postdraw-1", "postdraw-2", "postdraw-3"] : ["predraw", "postdraw"];
 }
 
 export function currentDrawBettingRound(state: SingleDrawCoreState): DrawBettingRound | null {
   if (state.phase === "predraw") return "predraw";
-  return state.phase === "postdraw" ? state.variant === "2-7_TRIPLE_DRAW" ? `postdraw-${state.drawNumber as DrawNumber}` : "postdraw" : null;
+  return state.phase === "postdraw" ? drawCountForVariant(state.variant) === 3 ? `postdraw-${state.drawNumber as DrawNumber}` : "postdraw" : null;
 }
 
 function limitBetForRound(state: SingleDrawCoreState, round: DrawBettingRound): number {
@@ -103,7 +104,7 @@ function limitBetForRound(state: SingleDrawCoreState, round: DrawBettingRound): 
 
 /** Shared live-game dead-card policy for engine and touch/desktop pickers. */
 export function unavailableDrawCards(state: SingleDrawCoreState, editingSeat?: number, reshuffleBefore = false): Set<CardId> {
-  const reshuffleRound = state.variant === "2-7_TRIPLE_DRAW" ? Math.max(
+  const reshuffleRound = drawCountForVariant(state.variant) === 3 ? Math.max(
     0, ...state.draws.filter((draw) => draw.reshuffleBefore).map((draw) => draw.round),
     reshuffleBefore ? state.drawNumber : 0,
   ) : 0;
@@ -121,8 +122,8 @@ export function unavailableDrawCards(state: SingleDrawCoreState, editingSeat?: n
   return used;
 }
 
-function blankPlayer(seat: number, heroSeat: number, stack: number): SingleDrawPlayer {
-  const cards = seat === heroSeat ? Array<CardId | null>(5).fill(null) : null;
+function blankPlayer(seat: number, heroSeat: number, stack: number, variant: DrawVariant): SingleDrawPlayer {
+  const cards = seat === heroSeat ? Array<CardId | null>(drawCardCount(variant)).fill(null) : null;
   return {
     seat,
     name: seat === heroSeat ? "Hero" : "",
@@ -165,7 +166,7 @@ export function initialSingleDrawState(args: {
     phase: "setup",
     playerCount,
     players: Array.from({ length: playerCount }, (_, seat) =>
-      blankPlayer(seat, heroSeat, stack),
+      blankPlayer(seat, heroSeat, stack, args.variant ?? "2-7_SINGLE_DRAW"),
     ),
     heroSeat,
     sb,
@@ -241,8 +242,8 @@ export function undoSingleDraw(state: SingleDrawState): SingleDrawState {
   };
 }
 
-function completeCards(cards: (CardId | null)[] | null): CardId[] | null {
-  if (!cards || cards.length !== 5 || cards.some((card) => !card)) return null;
+function completeCards(cards: (CardId | null)[] | null, variant: DrawVariant): CardId[] | null {
+  if (!cards || cards.length !== drawCardCount(variant) || cards.some((card) => !card)) return null;
   return cards as CardId[];
 }
 
@@ -264,7 +265,7 @@ export function setSingleDrawStartingCards(
 ): SingleDrawState {
   if (state.phase !== "setup") throw new Error("Starting cards are locked");
   assertSeat(state, seat);
-  if (cards && cards.length !== 5) throw new Error("A draw hand needs 5 cards");
+  if (cards && cards.length !== drawCardCount(state.variant)) throw new Error(`A draw hand needs ${drawCardCount(state.variant)} cards`);
   const players = state.players.map((player) =>
     player.seat === seat
       ? {
@@ -296,8 +297,8 @@ export function updateSingleDrawPlayer(
 
 export function startSingleDrawHand(state: SingleDrawState): SingleDrawState {
   if (state.phase !== "setup") throw new Error("Hand has already started");
-  if (!completeCards(state.players[state.heroSeat]?.cards ?? null)) {
-    throw new Error("Hero needs 5 starting cards");
+  if (!completeCards(state.players[state.heroSeat]?.cards ?? null, state.variant)) {
+    throw new Error(`Hero needs ${drawCardCount(state.variant)} starting cards`);
   }
   return commit(state, { ...coreOf(state), phase: "predraw" });
 }
@@ -347,7 +348,7 @@ function replayBettingRound(
     Math.min(target, Math.max(0, stackOf(seat) - (previous[seat] ?? 0)));
   let lastBet = 0;
   let lastRaiseSize = state.bb;
-  const fixed = state.variant === "2-7_TRIPLE_DRAW";
+  const fixed = isFixedLimitDraw(state.variant);
   const unit = limitBetForRound(state, round);
   let fullTarget = 0;
   let betCount = 0;
@@ -501,7 +502,7 @@ export function deriveSingleDrawBetting(
   }
 
   const activeBet = activeSeat === null ? 0 : bets[activeSeat] ?? 0;
-  const fixed = state.variant === "2-7_TRIPLE_DRAW";
+  const fixed = isFixedLimitDraw(state.variant);
   const limitBet = fixed ? limitBetForRound(state, round) : undefined;
   const foldedBeforeRound = new Set(state.actions.filter((action) => action.round !== round && action.action === "fold").map((action) => action.seat));
   const blinds = blindSeats(state.playerCount);
@@ -662,7 +663,7 @@ export function recordSingleDrawDecision(
   let players = state.players;
   let discardedCards: CardId[] | undefined;
   if (input.seat === state.heroSeat) {
-    const cards = completeCards(state.players[input.seat]?.cards ?? null);
+    const cards = completeCards(state.players[input.seat]?.cards ?? null, state.variant);
     if (!cards) throw new Error("Hero needs a complete hand before drawing");
     const indexes = input.discardIndexes ?? [];
     const replacements = input.replacementCards ?? [];
@@ -671,6 +672,7 @@ export function recordSingleDrawDecision(
     }
     const result = applyKnownDraw({
       cards,
+      cardCount: drawCardCount(state.variant),
       discardIndexes: indexes,
       replacementCards: replacements,
       unavailableCards: unavailableDrawCards(state, undefined, input.reshuffleBefore),
@@ -713,8 +715,8 @@ export function setSingleDrawShownCards(
     throw new Error("Cards can only be shown at showdown");
   }
   assertSeat(state, seat);
-  if (cards.length !== 5 || new Set(cards).size !== 5) {
-    throw new Error("A shown draw hand must contain 5 unique cards");
+  if (cards.length !== drawCardCount(state.variant) || new Set(cards).size !== cards.length) {
+    throw new Error(`A shown draw hand must contain ${drawCardCount(state.variant)} unique cards`);
   }
   const unavailable = unavailableDrawCards(state, seat);
   const conflict = cards.find((card) => unavailable.has(card));
@@ -749,7 +751,7 @@ export function buildSingleDrawTimeline(
 ): HandTimelineEvent[] {
   const events: HandTimelineEvent[] = [];
   for (const player of state.players) {
-    for (let cardIndex = 0; cardIndex < 5; cardIndex++) {
+    for (let cardIndex = 0; cardIndex < drawCardCount(state.variant); cardIndex++) {
       events.push({
         id: `deal-initial-seat-${player.seat}-card-${cardIndex}`,
         type: "deal",
@@ -806,7 +808,7 @@ export function buildSingleDrawTimeline(
       });
       continue;
     }
-    const cards = completeCards(player.cards);
+    const cards = completeCards(player.cards, state.variant);
     if (cards) {
       events.push({
         id: `show-seat-${player.seat}`,

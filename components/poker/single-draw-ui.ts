@@ -8,6 +8,16 @@ import {
   buildSingleDrawTimeline,
 } from "./single-draw-engine";
 import type { DrawVariant } from "./game-format";
+import { drawCardCount, isFixedLimitDraw } from "./game-format";
+import { drawCountForVariant } from "./draw-engine";
+import { evaluateBadugi } from "./badugi-eval";
+import type { DrawReplayCard } from "./single-draw-replay";
+
+/** Read only the visible snapshot; an opponent's final holding is not input. */
+export function drawRankLabel(variant: DrawVariant, slots: DrawReplayCard[]): string | undefined {
+  if (variant !== "BADUGI" || slots.length !== 4 || slots.some((slot) => !slot.present || slot.visibility !== "up" || !slot.card)) return undefined;
+  return evaluateBadugi(slots.map((slot) => slot.card!)).description;
+}
 
 export type SingleDrawDraft = {
   state: SingleDrawState;
@@ -17,10 +27,10 @@ export type SingleDrawDraft = {
   notes: string;
 };
 
-export function singleDrawDraftFromCommunity(source: RecorderState): SingleDrawDraft {
+export function singleDrawDraftFromCommunity(source: RecorderState, variant: DrawVariant = "2-7_SINGLE_DRAW"): SingleDrawDraft {
   const playerCount = Math.min(8, source.playerCount);
   const heroSeat = Math.min(source.heroPosition, playerCount - 1);
-  const state = initialSingleDrawState({ playerCount, heroSeat, sb: source.sb, bb: source.bb });
+  const state = initialSingleDrawState({ playerCount, heroSeat, sb: source.sb, bb: source.bb, variant });
   state.players = state.players.map((player) => ({
     ...player,
     name: source.players[player.seat === heroSeat ? source.heroPosition : player.seat]?.name ?? player.name,
@@ -29,7 +39,7 @@ export function singleDrawDraftFromCommunity(source: RecorderState): SingleDrawD
   return { state, name: source.handName, date: source.date, venue: source.venue, notes: source.notes };
 }
 
-/** Setup changes preserve names, stacks and the hero's five-card holding. */
+/** Preserve compatible holdings; a different card count starts a fresh holding. */
 export function changeSingleDrawSetup(
   state: SingleDrawState,
   patch: { playerCount?: number; heroSeat?: number; sb?: number; bb?: number; variant?: DrawVariant; limitRules?: DrawLimitRules },
@@ -45,8 +55,8 @@ export function changeSingleDrawSetup(
       : player.seat === state.heroSeat ? state.players[heroSeat] : state.players[player.seat];
     return {
       ...player, name: previous?.name ?? player.name, stack: previous?.stack ?? player.stack,
-      cards: player.seat === heroSeat && oldHero.cards ? [...oldHero.cards] : null,
-      startingCards: player.seat === heroSeat && oldHero.startingCards ? [...oldHero.startingCards] : null,
+      cards: player.seat === heroSeat ? drawCardCount(state.variant) === drawCardCount(next.variant) && oldHero.cards ? [...oldHero.cards] : player.cards : null,
+      startingCards: player.seat === heroSeat ? drawCardCount(state.variant) === drawCardCount(next.variant) && oldHero.startingCards ? [...oldHero.startingCards] : player.startingCards : null,
     };
   });
   return next;
@@ -73,7 +83,7 @@ export function singleDrawSizing(state: SingleDrawState, betting: DerivedDrawBet
 
 export function drawRoundLabel(round: string, state?: SingleDrawState): string {
   if (/^(third|fourth|fifth|sixth|seventh)-street$/.test(round)) return round[0].toUpperCase() + round.slice(1).replace("-", " ");
-  if (state?.variant === "2-7_TRIPLE_DRAW") {
+  if (state && drawCountForVariant(state.variant) === 3) {
     if (round === "draw") return `Draw ${state.drawNumber} of 3`;
     if (round === "postdraw") return `After draw ${state.drawNumber}`;
   }
@@ -84,18 +94,19 @@ export function drawRoundLabel(round: string, state?: SingleDrawState): string {
 }
 
 export function drawGameLabel(variant: DrawVariant): string {
+  if (variant === "BADUGI") return "Badugi";
   return variant === "2-7_TRIPLE_DRAW" ? "2–7 Triple Draw" : "2–7 Single Draw";
 }
 
 export function nextDrawPhaseLabel(state: SingleDrawState, handOver: boolean): string {
   if (handOver) return "Confirm result";
-  if (state.phase === "predraw") return state.variant === "2-7_TRIPLE_DRAW" ? "Go to draw 1" : "Go to draw";
-  if (state.variant === "2-7_TRIPLE_DRAW" && state.drawNumber < 3) return `Go to draw ${state.drawNumber + 1}`;
+  if (state.phase === "predraw") return drawCountForVariant(state.variant) === 3 ? "Go to draw 1" : "Go to draw";
+  if (drawCountForVariant(state.variant) === 3 && state.drawNumber < 3) return `Go to draw ${state.drawNumber + 1}`;
   return "Go to showdown";
 }
 
 export function drawStakesLabel(state: Pick<SingleDrawState, "variant" | "sb" | "bb">): string {
-  return state.variant === "2-7_TRIPLE_DRAW" ? `$${state.bb}/$${state.bb * 2} limit` : `$${state.sb}/$${state.bb}`;
+  return isFixedLimitDraw(state.variant) ? `$${state.bb}/$${state.bb * 2} limit` : `$${state.sb}/$${state.bb}`;
 }
 
 export function drawLogEntries(state: SingleDrawState) {

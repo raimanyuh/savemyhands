@@ -11,6 +11,7 @@ import {
   undoSingleDraw, type SingleDrawState,
 } from "./single-draw-engine";
 import type { DrawReplayCard } from "./single-draw-replay";
+import { drawCardCount } from "./game-format";
 import type { SingleDrawDraft } from "./single-draw-ui";
 
 export type SingleDrawSaveOptions = {
@@ -68,7 +69,7 @@ export function useSingleDrawRecorder(initialDraft: SingleDrawDraft, {
     return () => window.removeEventListener("keydown", onKey);
   }, [saving]);
   const cards: Record<number, DrawReplayCard[]> = Object.fromEntries(state.players.map((player) => [player.seat,
-    Array.from({ length: 5 }, (_, index) => {
+    Array.from({ length: drawCardCount(state.variant) }, (_, index) => {
       const known = (player.seat === state.heroSeat || finished) ? player.cards?.[index] : undefined;
       return { present: !!known || player.seat !== state.heroSeat, visibility: known ? "up" : "down", ...(known ? { card: known } : {}) };
     }),

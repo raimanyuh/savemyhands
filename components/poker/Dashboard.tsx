@@ -951,6 +951,7 @@ export default function Dashboard({
   enableStud = false,
   enableRazz = false,
   enableStudHilo = false,
+  enableBadugi = false,
 }: {
   // The signed-in user's @username, or null if they haven't picked one yet.
   initialUsername: string | null;
@@ -960,6 +961,7 @@ export default function Dashboard({
   enableStud?: boolean;
   enableRazz?: boolean;
   enableStudHilo?: boolean;
+  enableBadugi?: boolean;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -1042,13 +1044,13 @@ export default function Dashboard({
         { value: "yes", label: "Multiway" },
         { value: "no", label: "Heads-up" },
       ],
-      gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo),
+      gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo, enableBadugi),
       doubleBoard: [
         { value: "single", label: "Single board" },
         { value: "double", label: "Double board" },
       ],
     };
-  }, [hands, enableStud, enableRazz, enableStudHilo]);
+  }, [hands, enableStud, enableRazz, enableStudHilo, enableBadugi]);
 
   const filtered = useMemo(() => {
     return hands.filter((h) => {

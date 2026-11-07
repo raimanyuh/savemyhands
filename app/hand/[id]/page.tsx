@@ -6,7 +6,7 @@ import { recordedToHand } from "@/components/poker/hand";
 import { getHandForViewing } from "@/lib/hands/db";
 import { createClient } from "@/lib/supabase/server";
 import { SAMPLE_HAND_ID, getSampleHand } from "@/lib/sample-hand";
-import { isStudVariantEnabled } from "@/lib/poker-features";
+import { isGameEnabled } from "@/lib/poker-features";
 
 // Per-hand tab title. Combines with the root template "%s — savemyhands"
 // to render e.g. "AAxx vs JJ — savemyhands" in the browser tab and
@@ -23,7 +23,7 @@ export async function generateMetadata({
   }
   const fromDb = await getHandForViewing(id);
   if (!fromDb) return { title: "Hand" };
-  if (fromDb.hand._full?.game?.family === "stud" && !isStudVariantEnabled(fromDb.hand._full.game.variant)) return { title: "Hand" };
+  if (!isGameEnabled(fromDb.hand._full?.game)) return { title: "Hand" };
   return { title: fromDb.hand.name || "Untitled hand" };
 }
 
@@ -62,7 +62,7 @@ export default async function HandPage({
   }
 
   const game = result.hand._full?.game;
-  if (game?.family === "stud" && !isStudVariantEnabled(game.variant)) notFound();
+  if (!isGameEnabled(game)) notFound();
   const replayHand = recordedToHand(result.hand);
   if (!replayHand) notFound();
 

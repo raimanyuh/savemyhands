@@ -11,7 +11,15 @@ export type HandSchemaVersion = 1 | typeof CURRENT_HAND_SCHEMA_VERSION;
 export type GameFamily = "community" | "draw" | "stud";
 export type BettingStructure = "NL" | "PL" | "FL";
 export type CommunityVariant = GameType;
-export type DrawVariant = "2-7_SINGLE_DRAW" | "2-7_TRIPLE_DRAW";
+export type DrawVariant = "2-7_SINGLE_DRAW" | "2-7_TRIPLE_DRAW" | "BADUGI";
+
+export function drawCardCount(variant: DrawVariant): 4 | 5 {
+  return variant === "BADUGI" ? 4 : 5;
+}
+
+export function isFixedLimitDraw(variant: DrawVariant): boolean {
+  return variant === "2-7_TRIPLE_DRAW" || variant === "BADUGI";
+}
 export type StudVariant = "STUD_HIGH" | "RAZZ" | "STUD_HILO_8";
 
 export type CommunityGameDefinition = {

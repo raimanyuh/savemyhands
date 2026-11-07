@@ -421,11 +421,11 @@ function MobileReplayerInner({
               letterSpacing: "0.06em",
             }}
           >
-            {HAND.game.family === "stud" && HAND.studRules ? studStakesLabel(HAND.studRules) : HAND.game.family === "draw" && HAND.game.variant === "2-7_TRIPLE_DRAW" ? `$${HAND.stakes.bb}/$${HAND.stakes.bb * 2} FL` : HAND.bombPotOn
+            {HAND.game.family === "stud" && HAND.studRules ? studStakesLabel(HAND.studRules) : HAND.game.family === "draw" && (HAND.game.variant === "2-7_TRIPLE_DRAW" || HAND.game.variant === "BADUGI") ? `$${HAND.stakes.bb}/$${HAND.stakes.bb * 2} FL` : HAND.bombPotOn
               ? `Bomb $${HAND.bombPotAmt}`
               : `$${HAND.stakes.sb}/$${HAND.stakes.bb}`}
             {` · ${N}-handed`}
-            {HAND.game.family === "draw" ? HAND.game.variant === "2-7_TRIPLE_DRAW" ? " · 2–7 TD" : " · 2–7 SD" : ""}
+            {HAND.game.family === "draw" ? HAND.game.variant === "BADUGI" ? " · Badugi" : HAND.game.variant === "2-7_TRIPLE_DRAW" ? " · 2–7 TD" : " · 2–7 SD" : ""}
             {HAND.game.family === "stud" ? ` · ${studGameLabel(HAND.game.variant, true)}` : ""}
             {HAND.gameType && HAND.gameType !== "NLHE"
               ? ` · ${HAND.gameType}`

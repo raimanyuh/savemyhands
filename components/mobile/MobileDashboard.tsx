@@ -75,6 +75,7 @@ export default function MobileDashboard({
   enableStud = false,
   enableRazz = false,
   enableStudHilo = false,
+  enableBadugi = false,
 }: {
   initialUsername: string | null;
   signOutAction?: () => void | Promise<void>;
@@ -82,6 +83,7 @@ export default function MobileDashboard({
   enableStud?: boolean;
   enableRazz?: boolean;
   enableStudHilo?: boolean;
+  enableBadugi?: boolean;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -106,8 +108,8 @@ export default function MobileDashboard({
 
   // Distinct filter values discovered from the dataset.
   const filterOptions = useMemo(
-    () => buildFilterOptions(hands, enableStud, enableRazz, enableStudHilo),
-    [hands, enableStud, enableRazz, enableStudHilo],
+    () => buildFilterOptions(hands, enableStud, enableRazz, enableStudHilo, enableBadugi),
+    [hands, enableStud, enableRazz, enableStudHilo, enableBadugi],
   );
   const allTags = useMemo(
     () => [...new Set(hands.flatMap((h) => h.tags))].sort(),
@@ -1403,7 +1405,7 @@ const emptyFilterState: FilterState = {
   doubleBoard: new Set(),
 };
 
-function buildFilterOptions(hands: SavedHand[], enableStud: boolean, enableRazz: boolean, enableStudHilo: boolean) {
+function buildFilterOptions(hands: SavedHand[], enableStud: boolean, enableRazz: boolean, enableStudHilo: boolean, enableBadugi: boolean) {
   const venues = new Set<string>();
   const stakes = new Set<string>();
   const tags = new Set<string>();
@@ -1445,7 +1447,7 @@ function buildFilterOptions(hands: SavedHand[], enableStud: boolean, enableRazz:
       { value: "yes", label: "Multiway" },
       { value: "no", label: "Heads-up" },
     ],
-    gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo),
+    gameType: dashboardGameOptions(enableStud, enableRazz, enableStudHilo, enableBadugi),
     doubleBoard: [
       { value: "single", label: "Single board" },
       { value: "double", label: "Double board" },

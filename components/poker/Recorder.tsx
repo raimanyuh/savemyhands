@@ -1021,6 +1021,7 @@ function SetupPopover({
   onSelectStud,
   onSelectRazz,
   onSelectStudHilo,
+  onSelectBadugi,
 }: {
   state: RecorderState;
   dispatch: React.Dispatch<Parameters<typeof reducer>[1]>;
@@ -1029,6 +1030,7 @@ function SetupPopover({
   onSelectStud?: (state: RecorderState) => void;
   onSelectRazz?: (state: RecorderState) => void;
   onSelectStudHilo?: (state: RecorderState) => void;
+  onSelectBadugi?: (state: RecorderState) => void;
 }) {
   const { playerCount, sb, bb, straddleOn, straddleAmt, bombPotOn, bombPotAmt, doubleBoardOn, gameType, heroPosition } = state;
   const canStraddle = playerCount >= 4 && !bombPotOn;
@@ -1178,6 +1180,7 @@ function SetupPopover({
         className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">
         2–7 Single / Triple Draw <ChevronRight size={12} className="inline ml-1" />
       </button>}
+      {onSelectBadugi && <button type="button" onClick={() => onSelectBadugi(state)} className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">Badugi <ChevronRight size={12} className="inline ml-1" /></button>}
       {onSelectStud && <button type="button" onClick={() => onSelectStud(state)}
         className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">
         Seven-Card Stud High <ChevronRight size={12} className="inline ml-1" />
@@ -1534,6 +1537,7 @@ function MetaStrip({
   onSelectStud,
   onSelectRazz,
   onSelectStudHilo,
+  onSelectBadugi,
 }: {
   state: RecorderState;
   derived: ReturnType<typeof deriveStreet>;
@@ -1550,6 +1554,7 @@ function MetaStrip({
   onSelectStud?: (state: RecorderState) => void;
   onSelectRazz?: (state: RecorderState) => void;
   onSelectStudHilo?: (state: RecorderState) => void;
+  onSelectBadugi?: (state: RecorderState) => void;
 }) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const logWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -1741,6 +1746,7 @@ function MetaStrip({
                   onSelectStud={onSelectStud}
                   onSelectRazz={onSelectRazz}
                   onSelectStudHilo={onSelectStudHilo}
+                  onSelectBadugi={onSelectBadugi}
                 />
               )}
             </>
@@ -2023,12 +2029,13 @@ function ActionLog({
   );
 }
 
-export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStud, onSelectRazz, onSelectStudHilo }: {
+export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStud, onSelectRazz, onSelectStudHilo, onSelectBadugi }: {
   initialSetup?: RecorderState;
   onSelectSingleDraw?: (state: RecorderState) => void;
   onSelectStud?: (state: RecorderState) => void;
   onSelectRazz?: (state: RecorderState) => void;
   onSelectStudHilo?: (state: RecorderState) => void;
+  onSelectBadugi?: (state: RecorderState) => void;
 } = {}) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -2466,6 +2473,7 @@ export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStu
           onSelectStud={onSelectStud}
           onSelectRazz={onSelectRazz}
           onSelectStudHilo={onSelectStudHilo}
+          onSelectBadugi={onSelectBadugi}
         />
 
         {/* Layout container — wraps the felt and the action+notes region.

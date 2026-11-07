@@ -1,4 +1,5 @@
 import type { CardId, DrawVariant, HandTimelineEvent } from "./game-format";
+import { drawCardCount } from "./game-format";
 
 export type DrawNumber = 1 | 2 | 3;
 
@@ -22,7 +23,7 @@ export type DrawExchangeState = {
 };
 
 export function drawCountForVariant(variant: DrawVariant): 1 | 3 {
-  return variant === "2-7_TRIPLE_DRAW" ? 3 : 1;
+  return variant === "2-7_SINGLE_DRAW" ? 1 : 3;
 }
 
 export function startDrawExchange(args: {
@@ -53,9 +54,9 @@ export function isDrawExchangeComplete(state: DrawExchangeState): boolean {
   return currentDrawSeat(state) === null;
 }
 
-function validateDrawCount(count: number): void {
-  if (!Number.isInteger(count) || count < 0 || count > 5) {
-    throw new Error("Draw count must be an integer from 0 to 5");
+function validateDrawCount(count: number, maximum: number): void {
+  if (!Number.isInteger(count) || count < 0 || count > maximum) {
+    throw new Error(`Draw count must be an integer from 0 to ${maximum}`);
   }
 }
 
@@ -68,7 +69,7 @@ export function recordDrawDecision(
   if (input.seat !== expectedSeat) {
     throw new Error(`Seat ${expectedSeat} must draw next`);
   }
-  validateDrawCount(input.count);
+  validateDrawCount(input.count, drawCardCount(state.variant));
 
   const discardedCount = input.discardedCards?.length;
   const replacementCount = input.replacementCards?.length;
@@ -88,7 +89,7 @@ export function recordDrawDecision(
   ) {
     throw new Error("A player standing pat cannot exchange cards");
   }
-  if (input.reshuffleBefore && (state.variant !== "2-7_TRIPLE_DRAW" || input.count === 0)) {
+  if (input.reshuffleBefore && (drawCountForVariant(state.variant) !== 3 || input.count === 0)) {
     throw new Error("A reshuffle belongs to a non-pat Triple Draw exchange");
   }
 
@@ -125,9 +126,11 @@ export function applyKnownDraw(args: {
   discardIndexes: number[];
   replacementCards: CardId[];
   unavailableCards?: Iterable<CardId>;
+  /** Defaults to five for existing callers and saved 2–7 histories. */
+  cardCount?: 4 | 5;
 }): KnownDrawResult {
   const { cards, discardIndexes, replacementCards } = args;
-  if (cards.length !== 5) throw new Error("A draw hand must contain 5 cards");
+  if (cards.length !== (args.cardCount ?? 5)) throw new Error(`A draw hand must contain ${args.cardCount ?? 5} cards`);
   if (new Set(cards).size !== cards.length) {
     throw new Error("Current draw hand contains duplicate cards");
   }

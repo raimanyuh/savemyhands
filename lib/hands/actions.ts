@@ -15,6 +15,7 @@ import {
 } from "./db";
 import { assertPayloadSize, clampSavedHand } from "./limits";
 import type { SavedHand } from "@/components/poker/hand";
+import { isBadugiEnabled } from "@/lib/poker-features";
 
 // Returns the saved hand (with its newly minted id) on success; throws on
 // failure. The client navigates after the call — keeping the redirect
@@ -28,6 +29,9 @@ import type { SavedHand } from "@/components/poker/hand";
 export async function saveHandAction(
   input: Omit<SavedHand, "id">,
 ): Promise<SavedHand> {
+  if (input._full?.game?.family === "draw" && input._full.game.variant === "BADUGI" && !isBadugiEnabled()) {
+    throw new Error("Badugi is not enabled in this environment");
+  }
   const clamped = clampSavedHand(input);
   assertPayloadSize(clamped);
   const hand = await insertHand(clamped);

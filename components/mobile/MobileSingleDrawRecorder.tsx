@@ -20,6 +20,9 @@ import { startRouteProgress } from "@/lib/route-progress";
 import { CardPickerSheet } from "./CardPickerSheet";
 import VerticalDrawFelt, { MobileDrawCards } from "./VerticalDrawFelt";
 
+import { drawCardCount } from "@/components/poker/game-format";
+import { drawCountForVariant } from "@/components/poker/draw-engine";
+
 const primary = "h-12 bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold";
 const blank = (count = 5) => Array<string | null>(count).fill(null);
 
@@ -92,14 +95,14 @@ function HeroExchange({ recorder }: { recorder: SingleDrawRecorderController }) 
   return replacing ? <CardEditor initial={blank(selected.length)} used={knownSingleDrawCards(state, undefined, reshuffleBefore)} title={`Replacement${selected.length === 1 ? "" : "s"} for slot${selected.length === 1 ? "" : "s"} ${selected.map((index) => index + 1).join(", ")}`}
     confirmLabel={`Draw ${selected.length}`} onConfirm={record} onCancel={() => setReplacing(false)} />
     : <>
-      <p className="text-sm text-zinc-300">Tap your cards to discard. {selected.length ? `Keep ${5 - selected.length} · draw ${selected.length}.` : "Keep all five to stand pat."}</p>
+      <p className="text-sm text-zinc-300">Tap your cards to discard. {selected.length ? `Keep ${drawCardCount(state.variant) - selected.length} · draw ${selected.length}.` : `Keep all ${drawCardCount(state.variant)} to stand pat.`}</p>
       <Button className={primary} disabled={reshuffleBefore && !selected.length} onClick={() => selected.length ? setReplacing(true) : record([])}>{selected.length ? `Choose ${selected.length} replacement${selected.length === 1 ? "" : "s"}` : "Stand pat"}</Button>
-      {selected.length > 0 && <Button variant="ghost" className="h-11" onClick={() => setSelected([])}>Keep all five</Button>}
+      {selected.length > 0 && <Button variant="ghost" className="h-11" onClick={() => setSelected([])}>Keep all cards</Button>}
     </>;
 }
 
-export default function MobileSingleDrawRecorder({ recorder, onSwitchGame }: {
-  recorder: SingleDrawRecorderController; onSwitchGame: () => void;
+export default function MobileSingleDrawRecorder({ recorder, onSwitchGame, enableBadugi = false }: {
+  recorder: SingleDrawRecorderController; onSwitchGame: () => void; enableBadugi?: boolean;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -111,7 +114,7 @@ export default function MobileSingleDrawRecorder({ recorder, onSwitchGame }: {
     editingSeat, setEditingSeat, saving, betting, drawSeat, activeSeat, setup, finished, folded,
     committed, pot, resolution, apply, undo, cards, labels, save, reshuffleBefore, setReshuffleBefore } = recorder;
   const positions = POSITION_NAMES[state.playerCount];
-  const heroCards = state.players[state.heroSeat].cards ?? blank();
+  const heroCards = state.players[state.heroSeat].cards ?? blank(drawCardCount(state.variant));
   const heroUsed = knownSingleDrawCards(state);
   if (heroSlot !== null && heroCards[heroSlot]) heroUsed.delete(heroCards[heroSlot]!);
   const changeSetup = (patch: Parameters<typeof changeSingleDrawSetup>[1]) => apply((current) => changeSingleDrawSetup(current, patch));
@@ -137,15 +140,15 @@ export default function MobileSingleDrawRecorder({ recorder, onSwitchGame }: {
       </div>
       <section aria-label="Hand controls" className="flex flex-col gap-3 p-3 pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold truncate">{activeSeat !== null ? `${positions[activeSeat]}${state.players[activeSeat].name ? ` · ${state.players[activeSeat].name}` : ""} ${state.phase === "draw" ? "to draw" : "to act"}` : drawRoundLabel(state.phase, state)}</h2><Button variant="ghost" className="h-11 shrink-0" disabled={!state.history.length} onClick={undo}><RotateCcw size={14} /> Undo</Button></div>
-        {state.variant === "2-7_TRIPLE_DRAW" && state.phase === "draw" && drawSeat !== null && <div className="flex flex-col gap-1"><Button variant="outline" className="h-11" aria-pressed={reshuffleBefore} disabled={!reshuffleBefore && heroDrawing && !selected.length} onClick={() => setReshuffleBefore(!reshuffleBefore)}>{reshuffleBefore ? "Reshuffle recorded" : "Deck was reshuffled"}</Button><p className="text-[11px] text-zinc-500">Only if the dealer reshuffled before these replacements. Earlier draws can return; this draw’s discards stay out.</p></div>}
-        {setup ? <><p className="text-xs text-zinc-400">Tap your five cards to enter them. Set names and stacks in Setup.</p><Button className={primary} disabled={heroCards.some((card) => !card)} onClick={() => apply(startSingleDrawHand)}>Start hand</Button></>
+        {drawCountForVariant(state.variant) === 3 && state.phase === "draw" && drawSeat !== null && <div className="flex flex-col gap-1"><Button variant="outline" className="h-11" aria-pressed={reshuffleBefore} disabled={!reshuffleBefore && heroDrawing && !selected.length} onClick={() => setReshuffleBefore(!reshuffleBefore)}>{reshuffleBefore ? "Reshuffle recorded" : "Deck was reshuffled"}</Button><p className="text-[11px] text-zinc-500">Only if the dealer reshuffled before these replacements. Earlier draws can return; this draw’s discards stay out.</p></div>}
+        {setup ? <><p className="text-xs text-zinc-400">Tap your {drawCardCount(state.variant)} cards to enter them. Set names and stacks in Setup.</p><Button className={primary} disabled={heroCards.some((card) => !card)} onClick={() => apply(startSingleDrawHand)}>Start hand</Button></>
           : betting && !betting.roundClosed ? <MobileBetting key={`${state.phase}-${state.actions.length}`} recorder={recorder} />
             : betting ? <Button className={primary} onClick={() => apply(advanceSingleDrawPhase)}>{nextDrawPhaseLabel(state, betting.handOver)}</Button>
               : state.phase === "draw" ? drawSeat === null ? <Button className={primary} onClick={() => apply(advanceSingleDrawPhase)}>Finish draw</Button>
                 : heroDrawing ? <HeroExchange key={`${state.history.length}:${selected.join("-")}:${reshuffleBefore}`} recorder={recorder} />
-                  : <><p className="text-xs text-zinc-400">How many cards did this player draw?</p><div className="grid grid-cols-3 gap-2">{[0,1,2,3,4,5].map((count) => <Button key={count} variant="outline" className="h-12" disabled={count === 0 && reshuffleBefore} onClick={() => apply((current) => recordSingleDrawDecision(current, { seat: drawSeat, count, reshuffleBefore }))}>{count ? `Draw ${count}` : "Stand pat"}</Button>)}</div></>
+                  : <><p className="text-xs text-zinc-400">How many cards did this player draw?</p><div className="grid grid-cols-3 gap-2">{Array.from({ length: drawCardCount(state.variant) + 1 }, (_, count) => count).map((count) => <Button key={count} variant="outline" className="h-12" disabled={count === 0 && reshuffleBefore} onClick={() => apply((current) => recordSingleDrawDecision(current, { seat: drawSeat, count, reshuffleBefore }))}>{count ? `Draw ${count}` : "Stand pat"}</Button>)}</div></>
                 : finished ? <>
-                  {editingSeat !== null ? <CardEditor key={`${editingSeat}-${state.history.length}`} initial={[...(state.players[editingSeat].cards ?? blank())]} used={knownSingleDrawCards(state, editingSeat)} title={`${positions[editingSeat]} shows five cards`} confirmLabel="Confirm show"
+                  {editingSeat !== null ? <CardEditor key={`${editingSeat}-${state.history.length}`} initial={[...(state.players[editingSeat].cards ?? blank(drawCardCount(state.variant)))]} used={knownSingleDrawCards(state, editingSeat)} title={`${positions[editingSeat]} shows ${drawCardCount(state.variant)} cards`} confirmLabel="Confirm show"
                     onCancel={() => setEditingSeat(null)} onConfirm={(shown) => apply((current) => setSingleDrawShownCards(current.muckedSeats.includes(editingSeat) ? setSingleDrawMucked(current, editingSeat, false) : current, editingSeat, shown))} />
                     : state.players.filter((player) => !folded.includes(player.seat) && state.playerCount - folded.length > 1).map((player) => {
                       const mucked = state.muckedSeats.includes(player.seat);
@@ -160,7 +163,7 @@ export default function MobileSingleDrawRecorder({ recorder, onSwitchGame }: {
                 </> : null}
       </section>
     </fieldset>
-    <CardPickerSheet open={heroSlot !== null && setup} title={`Hero card ${(heroSlot ?? 0) + 1} of 5`} used={heroUsed} onClose={() => setHeroSlot(null)} onPick={(card) => {
+    <CardPickerSheet open={heroSlot !== null && setup} title={`Hero card ${(heroSlot ?? 0) + 1} of ${drawCardCount(state.variant)}`} used={heroUsed} onClose={() => setHeroSlot(null)} onPick={(card) => {
       if (heroSlot === null) return;
       const next = heroCards.map((value, index) => index === heroSlot ? card : value);
       if (apply((current) => setSingleDrawStartingCards(current, current.heroSeat, next))) {
@@ -170,7 +173,7 @@ export default function MobileSingleDrawRecorder({ recorder, onSwitchGame }: {
     }} />
     <BottomSheet open={setupOpen && setup} onOpenChange={setSetupOpen} title="Draw setup" cancelLabel="Done">
       <div className="p-4 flex flex-col gap-4">
-        <DrawFormatSettings state={state} onChange={changeSetup} />
+        <DrawFormatSettings enableBadugi={enableBadugi} state={state} onChange={changeSetup} />
         <div className="grid grid-cols-2 gap-3">
           <label className="text-xs text-zinc-400">Players<select aria-label="Players" className="mt-1 h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-2" value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
           <label className="text-xs text-zinc-400">Hero position<select aria-label="Hero position" className="mt-1 h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-2" value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{positions.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
