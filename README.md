@@ -35,6 +35,14 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Replay navigation
+
+Replay navigation shows the complete starting deal in one step. Stud High,
+Razz and Stud Hi/Lo then deal each later street in one step for the table.
+Cards do not create individual navigation steps. Draw choices, complete
+replacement batches and betting actions retain their meaningful steps.
+Existing saved hands use this presentation automatically when loaded.
+
 ## Fixed-limit recording
 
 In blind-game setup, edit small and big blinds in either order. The recorder

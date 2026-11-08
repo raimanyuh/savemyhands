@@ -1,3 +1,4 @@
+import { groupDealSteps } from "./replay-deals";
 import type { Street } from "./engine";
 import type { HandTimelineEvent } from "./game-format";
 import type { ReplayHand, ReplayStep, SavedHand } from "./hand";
@@ -138,5 +139,5 @@ export function drawmahaToReplay(rec: SavedHand): ReplayHand | null {
   emit(Object.entries(result.winnings).map(([seat, amount]) => `${nameOf(Number(seat))} wins $${fmt(amount)}`).join(" · "), { kind: "result", resolved: true, awards: result.awards, winnings: result.winnings }, {}, result.committed);
   return { id: rec.id, schemaVersion: 2, game: full.game, stakes: { sb: full.sb, bb: full.bb }, playerCount: full.playerCount, heroPosition: heroSeat,
     notes: full.notes ?? rec.notes, venue: full.venue ?? rec.loc, date: full.date ?? rec.date, muckedSeats: [...state.muckedSeats],
-    players: state.players.map((player) => ({ seat: player.seat, name: player.name || `Seat ${player.seat + 1}`, pos: nameOf(player.seat), stack: player.stack, cards: null })), steps };
+    players: state.players.map((player) => ({ seat: player.seat, name: player.name || `Seat ${player.seat + 1}`, pos: nameOf(player.seat), stack: player.stack, cards: null })), steps: groupDealSteps(steps) };
 }

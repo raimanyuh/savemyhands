@@ -113,6 +113,9 @@ describe("Single Draw save → load → replay", () => {
     expect(potTypeOf({ ...hand, type: "LP" })).toBe("SRP");
     const replay = recordedToHand(hand)!;
     expect(replay.game).toEqual(hand._full!.game);
+    expect(replay.steps.filter((step) => step.draw?.kind === "deal")).toHaveLength(1);
+    expect(replay.steps[0].draw?.cards[0].map((slot) => slot.card)).toEqual(initialCards);
+    expect(replay.steps[0].draw?.cards[1].every((slot) => slot.present && !slot.card)).toBe(true);
     expect([...new Set(replay.steps.map((step) => step.street))]).toEqual([
       "initial-deal", "predraw", "draw-1", "postdraw", "showdown",
     ]);

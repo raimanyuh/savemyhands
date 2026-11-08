@@ -100,22 +100,23 @@ describe("Stud save → load → replay", () => {
     expect(ante.pot).toBe(.25);
     expect(ante.streetBetsAfter).toEqual({});
     expect(ante.stud.cards[0].every((slot) => !slot.present)).toBe(true);
-    const first = replay.steps.find((step) => step.stud.eventId === "deal-third-street-seat-0-card-0")!;
+    const first = replay.steps.find((step) => step.street === "third-street" && step.stud.kind === "deal")!;
     expect(first.stud.cards[0][0]).toEqual({ present: true, visibility: "down", faceUp: true, card: "A♠" });
-    expect(first.stud.cards[0].slice(1).every((slot) => !slot.present && !slot.card)).toBe(true);
+    expect(first.stud.cards[0].slice(0, 3).every((slot) => slot.present)).toBe(true);
+    expect(first.stud.cards[0].slice(3).every((slot) => !slot.present && !slot.card)).toBe(true);
     const thirdEnd = replay.steps.find((step) => step.street === "third-street" && step.stud.kind === "round-end")!;
     expect(thirdEnd.stud.cards[1].slice(0, 3)).toEqual([
       { present: true, visibility: "down", faceUp: false }, { present: true, visibility: "down", faceUp: false },
       { present: true, visibility: "up", faceUp: true, card: "2♣" },
     ]);
     expect(thirdEnd.stud.cards[1].slice(3).every((slot) => !slot.present)).toBe(true);
-    const fourth = replay.steps.find((step) => step.stud.eventId === "deal-fourth-street-seat-0-card-3")!;
+    const fourth = replay.steps.find((step) => step.street === "fourth-street" && step.stud.kind === "deal")!;
     expect(fourth.stud.cards[0][3]).toEqual({ present: true, visibility: "up", faceUp: true, card: "7♦" });
     expect(fourth.streetBetsAfter).toEqual({});
-    expect(fourth.stud.firstToAct).toBeNull(); // The street's deal is not finished yet.
-    const fourthReady = replay.steps.find((step) => step.stud.eventId === "deal-fourth-street-seat-2-card-3")!;
+    expect(fourth.stud.firstToAct).toBe(2); // The whole street is dealt in this step.
+    const fourthReady = replay.steps.find((step) => step.street === "fourth-street" && step.stud.kind === "deal")!;
     expect(fourthReady.stud).toMatchObject({ firstToAct: 2, nextToAct: 2, limitBet: 2 });
-    const fifthReady = replay.steps.find((step) => step.stud.eventId === "deal-fifth-street-seat-2-card-4")!;
+    const fifthReady = replay.steps.find((step) => step.street === "fifth-street" && step.stud.kind === "deal")!;
     expect(fifthReady.stud).toMatchObject({ firstToAct: 0, nextToAct: 0, limitBet: 4 });
   });
 
@@ -127,7 +128,7 @@ describe("Stud save → load → replay", () => {
     const replay = studToReplay(hand)!;
     expect(replay).toMatchObject({ heroPosition: 1, studRules: { dealerSeat: 0 } });
     const first = replay.steps.find((step) => step.stud.kind === "deal")!;
-    expect(first.active).toBe(1);
+    expect(first.active).toBeUndefined();
     expect(first.stud.cards[1][0]).toMatchObject({ card: "K♠", visibility: "down", faceUp: true });
     expect(first.stud.cards[0][0].card).toBeUndefined();
     expect(replay.steps.at(-1)).toMatchObject({ winner: 1, pot: 3.75, stud: { winnings: { 1: 3.75 } } });
@@ -137,7 +138,7 @@ describe("Stud save → load → replay", () => {
     const replay = studToReplay(saved())!;
     const index = replay.steps.findIndex((step) => step.stud.kind === "show" && step.active === 1);
     for (const step of replay.steps.slice(0, index)) for (const slot of [0,1,6]) expect(step.stud.cards[1][slot].card).toBeUndefined();
-    const river = replay.steps.find((step) => step.stud.eventId === "deal-seventh-street-seat-1-card-6")!;
+    const river = replay.steps.find((step) => step.street === "seventh-street" && step.stud.kind === "deal")!;
     expect(river.stud.cards[1][6]).toEqual({ present: true, visibility: "down", faceUp: false });
     expect(replay.steps[index].stud.cards[1].map((slot) => slot.card)).toEqual(hands[1]);
     expect(replay.steps[index].stud.cards[1][6]).toMatchObject({ visibility: "down", faceUp: true, card: "6♠" });
@@ -287,10 +288,11 @@ describe("Stud save → load → replay", () => {
     const replay = studToReplay(hand)!;
     expect(replay.steps.at(-1)).toMatchObject({ pot: 1.25 * playerCount, stud: { resolved: true } });
     expect(hand.result).toBe(1.25 * (playerCount - 1));
-    expect(replay.steps.filter((step) => step.stud.kind === "deal")).toHaveLength(playerCount * 7);
+    expect(replay.steps.filter((step) => step.stud.kind === "deal")).toHaveLength(5);
+    expect(hand._full!.timeline!.filter((event) => event.type === "deal")).toHaveLength(playerCount * 7);
     expect(hand._full!.timeline!.some((event) => event.type === "shared-deal")).toBe(false);
     expect(hand._full!.players[0].cards).toHaveLength(7);
-    const river = replay.steps.find((step) => step.stud.kind === "deal" && step.stud.cardIndex === 6 && step.active === 0)!;
+    const river = replay.steps.find((step) => step.stud.kind === "deal" && step.stud.cardIndex === 6)!;
     expect(river.stud.sharedCard).toBeUndefined();
     expect(replay.steps.every((step) => step.stud.cards[1].filter((slot) => slot.visibility === "down").every((slot) => !slot.faceUp && !slot.card))).toBe(true);
   });

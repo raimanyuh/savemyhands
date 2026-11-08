@@ -217,7 +217,7 @@ function ReplayerInner({
         }
         return s + 1;
       });
-    }, draw?.kind === "deal" || snapshot.stud?.kind === "deal" ? 140 : snapshot.stud?.kind === "shared-deal" ? 650 : draw?.stage === "discard" ? 750 : 1100);
+    }, snapshot.stud?.kind === "shared-deal" ? 650 : draw?.stage === "discard" ? 750 : 1100);
     return () => clearTimeout(t);
   }, [playing, step, HAND]);
 

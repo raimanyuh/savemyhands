@@ -1,3 +1,4 @@
+import { groupDealSteps } from "./replay-deals";
 import { applyKnownDraw } from "./draw-engine";
 import { determineDeuceToSevenWinners } from "./draw-eval";
 import { determineBadugiWinners } from "./badugi-eval";
@@ -375,6 +376,6 @@ export function singleDrawToReplay(rec: SavedHand): SingleDrawReplayHand | null 
       seat, name: player.name || `Seat ${seat + 1}`, stack: player.stack,
       pos: posOf(seat), cards: null,
     })),
-    steps,
+    steps: groupDealSteps(steps),
   };
 }

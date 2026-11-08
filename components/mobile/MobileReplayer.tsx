@@ -149,8 +149,8 @@ function MobileReplayerInner({
   const cur = HAND.steps[step];
   const drawState = cur.drawmaha ?? cur.draw;
 
-  // Draw exchanges use the desktop cadence: fast deal, a pause for
-  // discards, then replacements. Ordinary actions remain at 1.1s.
+  // Complete deals and ordinary actions pause for 1.1s. Draw exchanges
+  // retain a shorter pause between discards and replacements.
   useEffect(() => {
     if (!playing) return;
     const t = setTimeout(() => {
@@ -161,7 +161,7 @@ function MobileReplayerInner({
         }
         return s + 1;
       });
-    }, drawState?.kind === "deal" || cur.stud?.kind === "deal" ? 140 : cur.stud?.kind === "shared-deal" ? 650 : drawState?.stage === "discard" ? 750 : 1100);
+    }, cur.stud?.kind === "shared-deal" ? 650 : drawState?.stage === "discard" ? 750 : 1100);
     return () => clearTimeout(t);
   }, [playing, step, HAND, drawState, cur.stud]);
 

@@ -62,6 +62,10 @@ describe("fixed-limit Badugi record/save/replay", () => {
     for (const player of state.players) if (player.seat !== state.heroSeat) state = setSingleDrawMucked(state, player.seat, true);
     const hand = save(state);
     expect(state.draws).toHaveLength(options.playerCount * 3);
+    const deal = recordedToHand(hand)!.steps.filter((step) => step.draw?.kind === "deal");
+    expect(deal).toHaveLength(1);
+    expect(deal[0].draw!.cards[options.heroSeat].map((slot) => slot.card)).toEqual(hero);
+    expect(Object.values(deal[0].draw!.cards).every((slots) => slots.length === 4 && slots.every((slot) => slot.present))).toBe(true);
     expect(recordedToHand(hand)!.steps.at(-1)?.draw?.resolved).toBe(true);
     expect(hand.result).toBe(2 * (options.playerCount - 1));
   });

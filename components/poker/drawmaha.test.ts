@@ -147,6 +147,10 @@ describe("fixed-limit Drawmaha Hi", () => {
   it("keeps old card and board snapshots private and independent during backward scrubbing", () => {
     const hand = save(completeTestDrawmaha());
     const replay = recordedToHand(hand)!;
+    expect(replay.steps.filter((step) => step.drawmaha?.kind === "deal")).toHaveLength(1);
+    expect(replay.steps[0].drawmaha!.cards[0].map((slot) => slot.card)).toEqual(HERO);
+    expect(replay.steps[0].drawmaha!.cards[1].every((slot) => slot.present && !slot.card)).toBe(true);
+    expect(replay.steps[0].board).toEqual([]);
     const predraw = replay.steps.find((step) => step.street === "flop" && step.drawmaha?.kind === "round-end")!;
     expect(predraw.drawmaha!.cards[0][4].card).toBe("T♠");
     expect(predraw.drawmaha!.cards[1].every((slot) => !slot.card)).toBe(true);

@@ -1,3 +1,4 @@
+import { groupDealSteps } from "./replay-deals";
 import type { CardVisibility, HandTimelineEvent } from "./game-format";
 import type { ReplayHand, ReplayStep, SavedHand } from "./hand";
 import {
@@ -225,6 +226,6 @@ export function studToReplay(rec: SavedHand): StudReplayHand | null {
   return {
     id: rec.id, schemaVersion: 2, game: full.game, stakes: { sb: 0, bb: 0 }, studRules: { ...full.studRules },
     playerCount: state.playerCount, heroPosition: heroSeat, muckedSeats: [...mucked], notes: full.notes ?? rec.notes, venue: full.venue ?? rec.loc, date: full.date ?? rec.date,
-    players: state.players.map((player) => ({ seat: player.seat, name: player.name || `Seat ${player.seat + 1}`, stack: player.stack, pos: posOf(player.seat), cards: null })), steps,
+    players: state.players.map((player) => ({ seat: player.seat, name: player.name || `Seat ${player.seat + 1}`, stack: player.stack, pos: posOf(player.seat), cards: null })), steps: groupDealSteps(steps),
   };
 }
