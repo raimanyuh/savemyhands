@@ -75,10 +75,12 @@ export default function DrawmahaRecorder({ initialDraft, gameOptions, onSelectGa
   const [name, setName] = useState(initialDraft.name), [notes, setNotes] = useState(initialDraft.notes);
   const [venue, setVenue] = useState(initialDraft.venue), [date, setDate] = useState(initialDraft.date);
   const [selected, setSelected] = useState<number[]>([]), [editingSeat, setEditingSeat] = useState<number | null>(null);
+  const [playerSeat, setPlayerSeat] = useState<number | null>(null);
   const [heroSlot, setHeroSlot] = useState<number | null>(null), [reshuffle, setReshuffle] = useState(false);
   const [setupOpen, setSetupOpen] = useState(initialSetupOpen), [detailsOpen, setDetailsOpen] = useState(false), [logOpen, setLogOpen] = useState(false);
   const [saving, startSave] = useTransition();
   const setup = state.phase === "setup", finished = state.phase === "showdown" || state.phase === "done";
+  const editedPlayer = playerSeat === null ? undefined : state.players[playerSeat];
   const betting = deriveDrawmahaBetting(state), drawSeat = drawmahaNextSeat(state);
   const active = betting?.activeSeat ?? drawSeat;
   const positions = POSITION_NAMES[state.playerCount], folded = drawmahaFolded(state);
@@ -135,7 +137,7 @@ export default function DrawmahaRecorder({ initialDraft, gameOptions, onSelectGa
     </div>
     <p className="text-xs text-zinc-400">${money(state.bb)} bets preflop/flop · ${money(state.bb * 2)} turn/river.</p>
     <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllDrawmahaStacks(current, stack))} />
-    {state.players.map((player) => <div key={player.seat} className="grid grid-cols-[42px_1fr_80px] gap-2 items-center"><span className="text-xs text-zinc-400">{positions[player.seat]}</span><Input aria-label={`${positions[player.seat]} name`} value={player.name} onChange={(event) => changeSetup({ players: state.players.map((other) => other.seat === player.seat ? { ...other, name: event.target.value } : other) })} /><NumericInput aria-label={`${positions[player.seat]} stack`} value={player.stack} min={0.01} step="any" onCommit={(stack) => changeSetup({ players: state.players.map((other) => other.seat === player.seat ? { ...other, stack } : other) })} /></div>)}
+    <p className="text-xs text-zinc-500">{isMobile ? "Tap" : "Click"} a player on the table to edit their name or stack.</p>
   </div>;
   const details = <div className="flex flex-col gap-3">
     <label className="text-xs text-zinc-400">Name<Input aria-label="Hand name" value={name} disabled={saving} onChange={(event) => setName(event.target.value)} /></label>
@@ -176,7 +178,7 @@ export default function DrawmahaRecorder({ initialDraft, gameOptions, onSelectGa
     </div>
     <fieldset disabled={saving} className={`flex gap-5 items-start min-w-0 ${!isMobile && side ? "flex-row" : "flex-col"}`}>
       <div className={isMobile ? "px-2 w-full" : "flex-1 min-w-0 w-full pt-7 pb-4"} style={isMobile ? { height: Math.max(state.playerCount >= 6 ? 500 : 440, 0), minHeight: "calc(100dvh - 300px)" } : undefined}>
-        {isMobile ? <VerticalDrawFelt gameLabel="Fixed-limit Drawmaha Hi" board={state.board} players={state.players} heroSeat={state.heroSeat} cards={cards} pot={pot} round={label} active={active} committed={committed} bets={betting?.bets} folded={folded} mucked={state.muckedSeats} labels={state.phase === "discard" || state.phase === "draw" ? labels : undefined} selected={selected} discarding={heroDiscarding} onHeroCardSlot={setup ? setHeroSlot : heroDiscarding ? toggleCard : undefined} onEditSeat={setup ? () => setSetupOpen(true) : undefined} />
+        {isMobile ? <VerticalDrawFelt gameLabel="Fixed-limit Drawmaha Hi" board={state.board} players={state.players} heroSeat={state.heroSeat} cards={cards} pot={pot} round={label} active={active} committed={committed} bets={betting?.bets} folded={folded} mucked={state.muckedSeats} labels={state.phase === "discard" || state.phase === "draw" ? labels : undefined} selected={selected} discarding={heroDiscarding} onHeroCardSlot={setup ? setHeroSlot : heroDiscarding ? toggleCard : undefined} onEditSeat={setup ? setPlayerSeat : undefined} />
           : <DrawTable gameLabel="Fixed-limit Drawmaha Hi" board={state.board} players={state.players} heroSeat={state.heroSeat} cards={cards} pot={pot} round={label} active={active} committed={committed} bets={betting?.bets} folded={folded} mucked={state.muckedSeats} labels={labels} selected={selected} onToggleHero={heroDiscarding ? toggleCard : undefined}
             onEditPlayer={setup ? (seat, patch) => changeSetup({ players: state.players.map((player) => player.seat === seat ? { ...player, ...patch } : player) }) : undefined}
             heroCards={setup ? <CardRow cards={heroCards} used={unavailableDrawmahaCards(state)} autoAdvanceCount={5} ariaLabelPrefix="Hero card" highlight onPick={(index, card) => changeSetup({ cards: heroCards.map((value, i) => i === index ? card : value) })} onClear={(card) => changeSetup({ cards: heroCards.map((value) => value === card ? null : value) })} /> : undefined} />}
@@ -191,6 +193,12 @@ export default function DrawmahaRecorder({ initialDraft, gameOptions, onSelectGa
     </fieldset>
     {logOpen && <section aria-label="Hand log" className="p-4 rounded-xl border border-white/10 text-xs flex flex-col gap-2">{state.events.filter((event) => event.type !== "deal").map((event) => <p key={event.id} className="text-zinc-400">{event.round} · {"seat" in event ? positions[event.seat] : "Board"} {event.type === "action" ? `${event.action}${event.amount !== undefined ? ` to $${money(event.amount)}` : ""}` : event.type === "draw-choice" ? event.count ? `discards ${event.count}` : "stands pat" : event.type === "draw" ? `draws ${event.count}` : event.type === "board" ? event.cards.join(" ") : "posts blind"}</p>)}</section>}
     {isMobile && <><BottomSheet open={setupOpen && setup} onOpenChange={setSetupOpen} title="Drawmaha setup" cancelLabel="Done"><div className="p-4">{setupBody}</div></BottomSheet><BottomSheet open={detailsOpen} onOpenChange={setDetailsOpen} title="Hand details" cancelLabel="Done"><div className="p-4">{details}</div></BottomSheet>
+      <BottomSheet open={!!editedPlayer && setup} onOpenChange={(open) => { if (!open) setPlayerSeat(null); }} title={`${positions[playerSeat ?? 0]} player`} cancelLabel="Done">
+        {editedPlayer && <div className="p-4 flex flex-col gap-4">
+          <label className="text-xs text-zinc-400">Name<Input aria-label="Player name" className="h-11" value={editedPlayer.name} disabled={saving} onChange={(event) => changeSetup({ players: state.players.map((player) => player.seat === playerSeat ? { ...player, name: event.target.value } : player) })} /></label>
+          <label className="text-xs text-zinc-400">Starting stack<NumericInput aria-label="Player starting stack" className="h-11" value={editedPlayer.stack} disabled={saving} min={0.01} step="any" onCommit={(stack) => changeSetup({ players: state.players.map((player) => player.seat === playerSeat ? { ...player, stack } : player) })} /></label>
+        </div>}
+      </BottomSheet>
       <CardPickerSheet open={heroSlot !== null && setup} title={`Hero card ${(heroSlot ?? 0) + 1} of 5`} used={heroUsed} onClose={() => setHeroSlot(null)} onPick={(card) => {
         if (heroSlot === null) return;
         const next = heroCards.map((value, index) => index === heroSlot ? card : value);
