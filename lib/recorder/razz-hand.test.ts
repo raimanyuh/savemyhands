@@ -75,7 +75,7 @@ describe("Razz save → load → replay", () => {
     expect(hand).toMatchObject({ name: "Razz night", date: "Oct 24, 26", stakes: "2/4 FL", loc: "Home", positions: "S1", multiway: true,
       board: ["—", "—", "—", "—", "—"], type: "LP", result: 32.5, notes: "Wheel wins",
       _full: { schemaVersion: 2, game: { family: "stud", variant: "RAZZ", bettingStructure: "FL" },
-        studRules: { ante: .25, bringIn: 1, smallBet: 2, dealerSeat: 2, maxBets: 4, headsUpUncapped: false, fourthStreetBigBet: false },
+        studRules: { ante: .25, bringIn: 1, smallBet: 2, dealerSeat: 2, fourthStreetBigBet: false },
         sb: 0, bb: 0, actions: [], board: [], muckedSeats: [2], date: "2026-10-24" } });
     expect(gameTypeOf(hand)).toBe("RAZZ");
     expect(GAME_LABEL[gameTypeOf(hand)]).toBe("Razz");

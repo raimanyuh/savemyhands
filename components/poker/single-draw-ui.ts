@@ -76,6 +76,7 @@ export function singleDrawSizing(state: SingleDrawState, betting: DerivedDrawBet
   return {
     minimum: Math.min(betting.minRaise, maximum),
     maximum,
+    isAllIn: maximum >= allIn,
     call: Math.min(betting.toCall, remaining),
     canRaise: seat !== null && maximum > betting.lastBet && betting.canRaise,
   };

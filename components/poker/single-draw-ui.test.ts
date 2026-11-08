@@ -56,7 +56,7 @@ describe("Single Draw UI derivations", () => {
     state = updateSingleDrawPlayer(state, 0, { stack: 1.5 });
     state = startSingleDrawHand(setSingleDrawStartingCards(state, 0, holding));
     const sizing = singleDrawSizing(state, deriveSingleDrawBetting(state)!);
-    expect(sizing).toEqual({ minimum: 1.5, maximum: 1.5, call: 0.5, canRaise: false });
+    expect(sizing).toEqual({ minimum: 1.5, maximum: 1.5, isAllIn: true, call: 0.5, canRaise: false });
   });
 
   it("labels recorded draw hands correctly on both dashboards", () => {

@@ -96,7 +96,7 @@ export default function VerticalDrawFelt({ players, heroSeat, cards, previousCar
         <div className="text-[11px] leading-[13px] font-medium text-zinc-100 truncate">{out ? folded.includes(player.seat) ? "Folded" : "Mucked" : player.name || position}</div>
         <div className="font-mono text-[11px] leading-[13px] text-emerald-300">${Math.max(0, player.stack - (committed[player.seat] ?? 0)).toLocaleString("en-US", { maximumFractionDigits: 8 })}</div>
         {!out && !board && drawRankLabel(variant, cards[player.seat]) && <div className="text-[8px] leading-[11px] text-amber-200/90 whitespace-nowrap">{drawRankLabel(variant, cards[player.seat])}</div>}
-        {hero && board && !out && bubble && <div className="mt-1 text-[10px] leading-[13px] font-mono text-emerald-100">{bubble}</div>}
+        {hero && !out && bubble && <div className="mt-1 text-[10px] leading-[13px] font-mono text-emerald-100">{bubble}</div>}
       </>;
       return <div key={player.seat} className="absolute flex flex-col items-center" style={{
         left: hero ? "50%" : `clamp(48px, ${coord.left}%, calc(100% - 48px))`,
@@ -107,7 +107,7 @@ export default function VerticalDrawFelt({ players, heroSeat, cards, previousCar
           selected={hero ? selected : undefined} onSlot={hero ? onHeroCardSlot : undefined} discarding={hero && discarding} /></div>}
         {onEditSeat ? <button type="button" aria-label={`Edit ${position} player`} onClick={() => onEditSeat(player.seat)} className="w-[92px] min-h-11 rounded-xl border border-white/15 bg-zinc-950/90 px-2 py-[3px]">{plate}</button>
           : <div className={`w-[92px] min-h-11 rounded-xl border px-2 py-[3px] text-center ${active === player.seat && !out ? "bg-zinc-950 border-emerald-300 ring-2 ring-emerald-400/25" : "bg-zinc-950/90 border-white/15"}`} style={{ opacity: out ? .4 : 1 }}>{plate}</div>}
-        {bubble && !out && (!hero || !board) && <span className={`absolute whitespace-nowrap rounded-md bg-zinc-950/95 border border-white/15 px-2 py-1 text-[10px] font-mono text-emerald-100 ${hero ? "bottom-full mb-[94px]" : "top-full mt-1"}`}>
+        {bubble && !out && !hero && <span className="absolute whitespace-nowrap rounded-md bg-zinc-950/95 border border-white/15 px-2 py-1 text-[10px] font-mono text-emerald-100 top-full mt-1">
           {bubble}
         </span>}
       </div>;

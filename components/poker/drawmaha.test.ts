@@ -218,11 +218,11 @@ describe("fixed-limit Drawmaha Hi", () => {
     expect(recordedToHand(save(state))!.steps.at(-1)?.drawmaha?.awards).toEqual(result.awards);
     expect(drawmahaResult(muckDrawmahaCards(state, 1, true)).resolved).toBe(false);
   });
-  it("enforces the fixed-limit cap and supports the configured heads-up exception", () => {
+  it("allows repeated fixed-limit raises with or without legacy heads-up settings", () => {
     let state = startTestDrawmaha(2);
     for (const amount of [4, 6, 8]) state = recordDrawmahaAction(state, { seat: deriveDrawmahaBetting(state)!.activeSeat!, action: "raise", amount });
-    expect(deriveDrawmahaBetting(state)).toMatchObject({ raiseCapped: true, canRaise: false, minRaise: 10 });
-    expect(() => recordDrawmahaAction(state, { seat: deriveDrawmahaBetting(state)!.activeSeat!, action: "raise", amount: 10 })).toThrow();
+    expect(deriveDrawmahaBetting(state)).toMatchObject({ canRaise: true, minRaise: 10 });
+    expect(() => recordDrawmahaAction(state, { seat: deriveDrawmahaBetting(state)!.activeSeat!, action: "raise", amount: 10 })).not.toThrow();
     let uncapped = initialDrawmahaState({ playerCount: 2, limitRules: { maxBets: 4, headsUpUncapped: true } });
     uncapped = startDrawmaha(setupDrawmaha(uncapped, { cards: HERO }));
     for (const amount of [4,6,8,10]) uncapped = recordDrawmahaAction(uncapped, { seat: deriveDrawmahaBetting(uncapped)!.activeSeat!, action: "raise", amount });

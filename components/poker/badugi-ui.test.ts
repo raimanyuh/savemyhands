@@ -34,6 +34,7 @@ describe("Badugi responsive presentation", () => {
     const enabled = renderToStaticMarkup(createElement(DrawFormatSettings, { state: initialSingleDrawState({ variant: "BADUGI" }), enableBadugi: true, onChange: () => {} }));
     expect(enabled).toContain("Four cards");
     expect(enabled).toContain("three draws");
-    expect(enabled).toContain('aria-label="Bet cap"');
+    expect(enabled).not.toContain('aria-label="Bet cap"');
+    expect(enabled).not.toContain("Uncapped when a round starts heads-up");
   });
 });

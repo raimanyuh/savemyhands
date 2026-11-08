@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, FileText, RotateCcw, Settings } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { fixedLimitWagerLabel, fixedLimitAllInHint } from "@/components/poker/fixed-limit-ui";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import NumericInput from "@/components/poker/NumericInput";
@@ -37,9 +38,10 @@ function MobileBetting({ recorder }: { recorder: SingleDrawRecorderController })
   const act = (action: "fold" | "check" | "call" | "raise" | "bet", target?: number) =>
     apply((current) => recordSingleDrawAction(current, { seat: betting!.activeSeat!, action, amount: target }));
   if (betting!.limitBet) return <>
-    <p className="text-xs text-zinc-400">${betting!.limitBet} fixed bets · {betting!.betCount} bet{betting!.betCount === 1 ? "" : "s"}{betting!.raiseCapped ? " · capped" : ""}</p>
-    <div className="grid grid-cols-3 gap-2"><Button variant="outline" className="h-12 text-rose-300" onClick={() => act("fold")}>Fold</Button><Button variant="outline" className="h-12" onClick={() => act(betting!.canCheck ? "check" : "call")}>{betting!.canCheck ? "Check" : `Call $${sizing.call}`}</Button><Button className={primary} disabled={!sizing.canRaise} onClick={() => act(raise ? "raise" : "bet", sizing.minimum)}>{raise ? "Raise" : "Bet"} ${sizing.minimum}</Button></div>
-    {betting!.raiseCapped && <p className="text-xs text-zinc-500">The round has reached its bet cap.</p>}
+    <p className="text-xs text-zinc-400">${betting!.limitBet} fixed bets</p>
+    <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="h-12 text-rose-300" onClick={() => act("fold")}>Fold</Button><Button variant="outline" className="h-12" onClick={() => act(betting!.canCheck ? "check" : "call")}>{betting!.canCheck ? "Check" : `Call $${sizing.call}`}</Button></div>
+    <Button className={primary} disabled={!sizing.canRaise} onClick={() => act(raise ? "raise" : "bet", sizing.minimum)}>{fixedLimitWagerLabel(raise ? "Raise" : "Bet", sizing.minimum, sizing.isAllIn)}</Button>
+    {sizing.canRaise && sizing.minimum < betting!.minRaise && <p className="text-xs text-amber-200">{fixedLimitAllInHint(betting!.minRaise, sizing.minimum)}</p>}
   </>;
   return <>
     <div className="grid grid-cols-3 gap-2">

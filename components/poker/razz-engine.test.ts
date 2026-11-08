@@ -118,13 +118,13 @@ describe("Razz domain", () => {
     expect(() => act(state, { seat: 1, action: "bet", amount: 4, bigBet: true })).toThrow("unavailable");
     expect(() => act(state, { seat: 1, action: "bet", amount: 4 })).toThrow("Fixed-limit");
   });
-  it("retains fixed-limit caps and changes from small to big bets on fifth street", () => {
+  it("permits continued fixed-limit raises and changes to big bets on fifth street", () => {
     let state = startStudHand(setup());
     for (let i = 0; i < 4; i++) {
       const current = betting(state)!;
       state = act(state, { seat: current.activeSeat!, action: "raise", amount: current.minRaise });
     }
-    expect(betting(state)).toMatchObject({ raiseCapped: true, canRaise: false, betCount: 4 });
+    expect(betting(state)).toMatchObject({ canRaise: true, betCount: 4 });
     state = deal(advance(finishBetting(state)));
     expect(betting(state)?.limitBet).toBe(2);
     state = deal(advance(finishBetting(state)));

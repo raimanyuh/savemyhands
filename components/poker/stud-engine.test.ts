@@ -124,11 +124,11 @@ describe("Seven-Card Stud High engine", () => {
     let state = act(start(), { seat: 2, action: "raise", amount: 2 });
     expect(betting(state)).toMatchObject({ betCount: 1, minRaise: 4, canComplete: false });
     for (const [seat, amount] of [[0,4], [1,6], [2,8]]) state = act(state, { seat, action: "raise", amount });
-    expect(betting(state)).toMatchObject({ betCount: 4, raiseCapped: true, canRaise: false });
-    expect(() => act(state, { seat: 0, action: "raise", amount: 10 })).toThrow("capped");
+    expect(betting(state)).toMatchObject({ betCount: 4, canRaise: true });
+    expect(() => act(state, { seat: 0, action: "raise", amount: 10 })).not.toThrow();
     let five = start({ limitRules: { maxBets: 5, headsUpUncapped: false, fourthStreetBigBet: true } });
     for (const [seat, amount] of [[2,2], [0,4], [1,6], [2,8], [0,10]]) five = act(five, { seat, action: "raise", amount });
-    expect(betting(five)).toMatchObject({ betCount: 5, raiseCapped: true });
+    expect(betting(five)).toMatchObject({ betCount: 5, canRaise: true });
   });
 
   it("allows the bring-in player to open with a full bet and undo that decision", () => {
@@ -195,22 +195,22 @@ describe("Seven-Card Stud High engine", () => {
     expect(() => act(disabled, { seat: 2, action: "bet", amount: 4, bigBet: true })).toThrow("unavailable");
   });
 
-  it("supports heads-up uncapped rounds without uncapping after a multiway fold", () => {
+  it("permits continued raising in heads-up and multiway rounds", () => {
     const limitRules = { maxBets: 4 as const, headsUpUncapped: true, fourthStreetBigBet: true };
     let headsUp = start({ playerCount: 2, limitRules });
     for (const [seat, amount] of [[0,2], [1,4], [0,6], [1,8], [0,10]]) headsUp = act(headsUp, { seat, action: "raise", amount });
-    expect(betting(headsUp)).toMatchObject({ raiseCapped: false, minRaise: 12 });
+    expect(betting(headsUp)).toMatchObject({ minRaise: 12 });
     let multi = act(start({ limitRules }), { seat: 2, action: "raise", amount: 2 });
     multi = act(multi, { seat: 0, action: "fold" });
     for (const [seat, amount] of [[1,4], [2,6], [1,8]]) multi = act(multi, { seat, action: "raise", amount });
-    expect(betting(multi)).toMatchObject({ raiseCapped: true });
+    expect(betting(multi)).toMatchObject({ canRaise: true });
   });
 
-  it("excludes ante-all-ins when deciding whether betting starts heads-up", () => {
+  it("permits continued raising with an ante-all-in player", () => {
     const limitRules = { maxBets: 4 as const, headsUpUncapped: true, fourthStreetBigBet: true };
     let state = startStudHand(updateStudPlayer(setup({ limitRules }), 1, { stack: .25 }));
     for (const [seat, amount] of [[0,2], [2,4], [0,6], [2,8], [0,10]]) state = act(state, { seat, action: "raise", amount });
-    expect(betting(state)).toMatchObject({ raiseCapped: false, minRaise: 12 });
+    expect(betting(state)).toMatchObject({ minRaise: 12 });
   });
 
   it("reopens an initial bring-in when another player completes even by less than half a bet", () => {

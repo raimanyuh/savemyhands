@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ChevronRight, RotateCcw, Save, Settings, X } from "lucide-react";
 import { Header, Shell } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
+import { fixedLimitWagerLabel, fixedLimitAllInHint } from "./fixed-limit-ui";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useIsSideLayout } from "@/lib/use-is-side-layout";
@@ -46,10 +47,11 @@ function BettingPanel({ state, act }: { state: SingleDrawState; act: (action: Ac
     return () => window.removeEventListener("keydown", onKey);
   }, [act, betting.canCheck]);
   if (betting.limitBet) return <div className="flex flex-col gap-4">
-    <p className="text-xs text-zinc-400">${betting.limitBet} fixed bets · {betting.betCount} bet{betting.betCount === 1 ? "" : "s"}{betting.raiseCapped ? " · capped" : ""}</p>
+    <p className="text-xs text-zinc-400">${betting.limitBet} fixed bets</p>
     <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="h-11 text-rose-300" onClick={() => act("fold")}>Fold</Button><Button variant="outline" className="h-11" onClick={() => act(betting.canCheck ? "check" : "call")}>{betting.canCheck ? "Check" : `Call $${sizing.call}`}</Button></div>
-    <Button className={`h-11 ${primary}`} disabled={!sizing.canRaise} onClick={() => act(betting.lastBet > 0 ? "raise" : "bet", sizing.minimum)}>{betting.lastBet > 0 ? "Raise" : "Bet"} to ${sizing.minimum}</Button>
-    {!sizing.canRaise && <p className="text-xs text-zinc-500">{betting.raiseCapped ? "The round has reached its bet cap." : "Raising is not open."}</p>}
+    <Button className={`h-11 ${primary}`} disabled={!sizing.canRaise} onClick={() => act(betting.lastBet > 0 ? "raise" : "bet", sizing.minimum)}>{fixedLimitWagerLabel(betting.lastBet > 0 ? "Raise" : "Bet", sizing.minimum, sizing.isAllIn)}</Button>
+    {sizing.canRaise && sizing.minimum < betting.minRaise && <p className="text-xs text-amber-200">{fixedLimitAllInHint(betting.minRaise, sizing.minimum)}</p>}
+    {!sizing.canRaise && <p className="text-xs text-zinc-500">Raising is not open.</p>}
   </div>;
   return <div className="flex flex-col gap-4">
     <div className="grid grid-cols-2 gap-2">

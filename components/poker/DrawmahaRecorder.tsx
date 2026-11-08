@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, FileText, RotateCcw, Settings } from "lucide-react";
 import { Shell, Header } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
+import { fixedLimitWagerLabel, fixedLimitAllInHint } from "./fixed-limit-ui";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
@@ -129,8 +129,6 @@ export default function DrawmahaRecorder({ initialDraft, onSwitchGame }: { initi
       <label className="text-xs text-zinc-400">Big blind<NumericInput aria-label="Big blind" value={state.bb} min={state.sb} step="any" onCommit={(bb) => changeSetup({ bb })} /></label>
     </div>
     <p className="text-xs text-zinc-400">${money(state.bb)} bets preflop/flop · ${money(state.bb * 2)} turn/river.</p>
-    <label className="text-xs text-zinc-400">Bet cap<select aria-label="Bet cap" value={state.limitRules.maxBets} onChange={(event) => changeSetup({ limitRules: { ...state.limitRules, maxBets: Number(event.target.value) as 4 | 5 } })} className="mt-1 h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-2"><option value={4}>4 bets (bet + 3 raises)</option><option value={5}>5 bets (bet + 4 raises)</option></select></label>
-    <label className="flex items-center gap-3 text-xs text-zinc-300"><Checkbox ariaLabel="Uncapped when a round starts heads-up" checked={state.limitRules.headsUpUncapped} onChange={(headsUpUncapped) => changeSetup({ limitRules: { ...state.limitRules, headsUpUncapped } })} /><span>Uncapped when a round starts heads-up</span></label>
     {state.players.map((player) => <div key={player.seat} className="grid grid-cols-[42px_1fr_80px] gap-2 items-center"><span className="text-xs text-zinc-400">{positions[player.seat]}</span><Input aria-label={`${positions[player.seat]} name`} value={player.name} onChange={(event) => changeSetup({ players: state.players.map((other) => other.seat === player.seat ? { ...other, name: event.target.value } : other) })} /><NumericInput aria-label={`${positions[player.seat]} stack`} value={player.stack} min={0.01} step="any" onCommit={(stack) => changeSetup({ players: state.players.map((other) => other.seat === player.seat ? { ...other, stack } : other) })} /></div>)}
     <Button variant="outline" className="h-11" onClick={onSwitchGame}>Hold’em / Omaha</Button>
   </div>;
@@ -142,9 +140,10 @@ export default function DrawmahaRecorder({ initialDraft, onSwitchGame }: { initi
   </div>;
   const phaseControls = setup ? <><p className="text-sm text-zinc-400">Enter your five starting cards, then start the hand.</p><Button className={primary} disabled={heroCards.some((card) => !card)} onClick={() => apply(startDrawmaha)}>Start hand</Button></>
     : betting ? !betting.roundClosed ? <>
-      <p className="text-xs text-zinc-400">${money(betting.limitBet!)} fixed bets · {betting.betCount} bet{betting.betCount === 1 ? "" : "s"}{betting.raiseCapped ? " · capped" : ""}</p>
+      <p className="text-xs text-zinc-400">${money(betting.limitBet!)} fixed bets</p>
       <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="h-11 text-rose-300" onClick={() => apply((current) => recordDrawmahaAction(current, { seat: betting.activeSeat!, action: "fold" }))}>Fold</Button><Button variant="outline" className="h-11" onClick={() => apply((current) => recordDrawmahaAction(current, { seat: betting.activeSeat!, action: betting.canCheck ? "check" : "call" }))}>{betting.canCheck ? "Check" : `Call $${money(sizing!.call)}`}</Button></div>
-      <Button className={primary} disabled={!sizing!.canRaise} onClick={() => apply((current) => recordDrawmahaAction(current, { seat: betting.activeSeat!, action: betting.lastBet ? "raise" : "bet", amount: sizing!.minimum }))}>{betting.lastBet ? "Raise" : "Bet"} to ${money(sizing!.minimum)}</Button>
+      <Button className={primary} disabled={!sizing!.canRaise} onClick={() => apply((current) => recordDrawmahaAction(current, { seat: betting.activeSeat!, action: betting.lastBet ? "raise" : "bet", amount: sizing!.minimum }))}>{fixedLimitWagerLabel(betting.lastBet ? "Raise" : "Bet", sizing!.minimum, sizing!.isAllIn)}</Button>
+      {sizing!.canRaise && sizing!.minimum < betting.minRaise && <p className="text-xs text-amber-200">{fixedLimitAllInHint(betting.minRaise, sizing!.minimum)}</p>}
     </> : <Button className={primary} onClick={() => apply(advanceDrawmaha)}>{betting.handOver ? "Confirm result" : state.street === "preflop" ? "Deal flop" : state.street === "flop" ? "Choose discards" : state.street === "turn" ? "Deal river" : "Go to showdown"}</Button>
     : state.phase === "board" ? <CardsEditor key={`board-${state.street}-${state.history.length}`} mobile={isMobile} initial={blank(state.street === "flop" ? 3 : 1)} title={`Deal ${state.street}`} used={unavailableDrawmahaCards(state)} confirmLabel={`Confirm ${state.street}`} onConfirm={(cards) => apply((current) => dealDrawmahaBoard(current, cards))} />
     : state.phase === "discard" ? drawSeat === null ? <Button className={primary} onClick={() => apply(advanceDrawmaha)}>{drawmahaChoices(state).some((choice) => choice.count > 0) ? "Deal replacements" : "Deal turn"}</Button>

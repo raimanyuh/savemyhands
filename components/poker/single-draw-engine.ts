@@ -25,7 +25,8 @@ export type SingleDrawPhase =
   | "showdown"
   | "done";
 export type DrawBettingRound = "predraw" | "postdraw" | `postdraw-${DrawNumber}`;
-export type DrawLimitRules = { maxBets: 4 | 5; headsUpUncapped: boolean };
+/** Legacy cap fields are accepted when loading old saves, but never enforced. */
+export type DrawLimitRules = { maxBets?: 4 | 5; headsUpUncapped?: boolean };
 
 export type SingleDrawPlayer = {
   seat: number;
@@ -85,7 +86,6 @@ export type DerivedDrawBetting = {
   order: number[];
   playersLeft: number;
   limitBet?: number;
-  raiseCapped: boolean;
   betCount: number;
 };
 
@@ -157,8 +157,7 @@ export function initialSingleDrawState(args: {
     throw new Error("Blinds must be positive and the big blind must be largest");
   }
   if (stack <= 0) throw new Error("Starting stack must be positive");
-  const limitRules = args.limitRules ?? { maxBets: 4, headsUpUncapped: false };
-  if (![4, 5].includes(limitRules.maxBets)) throw new Error("Choose a four- or five-bet cap");
+  const limitRules = args.limitRules ?? {};
   return {
     variant: args.variant ?? "2-7_SINGLE_DRAW",
     drawNumber: 0,
@@ -504,14 +503,6 @@ export function deriveSingleDrawBetting(
   const activeBet = activeSeat === null ? 0 : bets[activeSeat] ?? 0;
   const fixed = isFixedLimitDraw(state.variant);
   const limitBet = fixed ? limitBetForRound(state, round) : undefined;
-  const foldedBeforeRound = new Set(state.actions.filter((action) => action.round !== round && action.action === "fold").map((action) => action.seat));
-  const blinds = blindSeats(state.playerCount);
-  const couldBetAtStart = state.players.filter((player) => {
-    const forced = round !== "predraw" ? 0 : player.seat === blinds.sb ? state.sb : player.seat === blinds.bb ? state.bb : 0;
-    return !foldedBeforeRound.has(player.seat) && (previous[player.seat] ?? 0) + forced < player.stack;
-  }).length;
-  const uncapped = state.limitRules.headsUpUncapped && couldBetAtStart === 2;
-  const raiseCapped = fixed && !uncapped && betCount >= state.limitRules.maxBets;
   return {
     round,
     folded,
@@ -523,10 +514,10 @@ export function deriveSingleDrawBetting(
     activeSeat,
     toCall: Math.max(0, lastBet - activeBet),
     canCheck: lastBet - activeBet <= 0,
-    canRaise: activeSeat !== null && actionable.length > 1 && !raiseCapped && (!acted.has(activeSeat) ||
+    canRaise: activeSeat !== null && actionable.length > 1 && (!acted.has(activeSeat) ||
       lastBet - (actedAtBet[activeSeat] ?? lastBet) >= (limitBet ? limitBet / 2 : lastRaiseSize)),
     minRaise: fixed ? replay.limitTarget : lastBet === 0 ? state.bb : lastBet + Math.max(lastRaiseSize, state.bb),
-    limitBet, raiseCapped, betCount,
+    limitBet, betCount,
     totalPot: singleDrawTotalPot(state),
     roundClosed: activeSeat === null,
     handOver: playersLeft <= 1,
@@ -559,7 +550,7 @@ export function recordSingleDrawAction(
 
   let amount = input.amount;
   if (input.action === "bet" || input.action === "raise") {
-    if (!derived.canRaise) throw new Error(derived.raiseCapped ? "Betting is capped for this round" : "Betting has not reopened, or no opponent can respond");
+    if (!derived.canRaise) throw new Error("Betting has not reopened, or no opponent can respond");
     if (amount === undefined || !Number.isFinite(amount) || amount <= derived.lastBet) {
       throw new Error("Bet or raise must increase the current bet");
     }

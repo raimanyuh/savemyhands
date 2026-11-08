@@ -162,12 +162,13 @@ describe("fixed-limit Badugi record/save/replay", () => {
     expect(hand._full?.timeline?.some((event) => event.type === "show")).toBe(false);
     expect(recordedToHand(hand)!.steps.at(-1)?.draw).toMatchObject({ resolved: true, winnings: { 2: 2 } });
   });
-  it("caps raises including the blind and supports undo without changing earlier four-card snapshots", () => {
+  it("allows repeated raises and supports undo without changing earlier four-card snapshots", () => {
     let state = start();
     for (const [seat, amount] of [[0,4], [1,6], [2,8]]) state = act(state, { seat, action: "raise", amount });
-    expect(betting(state)?.raiseCapped).toBe(true);
-    expect(() => act(state, { seat: 0, action: "raise", amount: 10 })).toThrow("capped");
-    expect(betting(undoSingleDraw(state))?.raiseCapped).toBe(false);
+    expect(betting(state)?.canRaise).toBe(true);
+    state = act(state, { seat: 0, action: "raise", amount: 10 });
+    expect(betting(state)?.minRaise).toBe(12);
+    expect(betting(undoSingleDraw(state))?.minRaise).toBe(10);
     expect(() => act(start(), { seat: 0, action: "raise", amount: 5 })).toThrow("Fixed-limit");
   });
   it("resets incompatible holdings when changing between Badugi and five-card games", () => {

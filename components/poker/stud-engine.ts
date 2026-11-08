@@ -12,8 +12,9 @@ export type StudStreet = typeof STUD_STREETS[number];
 export type StudPhase = "setup" | "deal" | "betting" | "showdown" | "done";
 export type StudCard = { card?: CardId; visibility: CardVisibility };
 export type StudLimitRules = {
-  maxBets: 4 | 5;
-  headsUpUncapped: boolean;
+  /** Legacy saved fields; raise-count caps are no longer enforced. */
+  maxBets?: 4 | 5;
+  headsUpUncapped?: boolean;
   fourthStreetBigBet: boolean;
 };
 export type StudPlayer = { seat: number; name: string; stack: number; cards: StudCard[] };
@@ -81,11 +82,10 @@ export function initialStudState(args: {
   const ante = args.ante ?? .25;
   const bringIn = args.bringIn ?? 1;
   const smallBet = args.smallBet ?? 2;
-  const limitRules = args.limitRules ?? { maxBets: 4, headsUpUncapped: false, fourthStreetBigBet: true };
+  const limitRules = args.limitRules ?? { fourthStreetBigBet: true };
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 8) throw new Error("Stud supports 2 to 8 players");
   if (![heroSeat, dealerSeat].every((seat) => Number.isInteger(seat) && seat >= 0 && seat < playerCount)) throw new Error("Seat is outside the table");
   if (![stack, ante, bringIn, smallBet].every(Number.isFinite) || stack <= 0 || ante < 0 || bringIn <= 0 || bringIn > smallBet) throw new Error("Invalid Stud stakes or stack");
-  if (![4, 5].includes(limitRules.maxBets)) throw new Error("Choose a four- or five-bet cap");
   return {
     variant, phase: "setup", street: "third-street", playerCount, heroSeat, dealerSeat,
     ante, bringIn, smallBet, limitRules: { ...limitRules, fourthStreetBigBet: variant === "STUD_HIGH" && limitRules.fourthStreetBigBet }, events: [], shownCards: {}, muckedSeats: [], history: [],
@@ -312,17 +312,13 @@ export function deriveStudBetting(state: StudCoreState) {
   if (playersLeft <= 1 || actionable.length === 1 && (bets[actionable[0]] ?? 0) >= lastBet - EPSILON) needsAction = [];
   const rotation = lastActor === undefined ? order : clockwise(state, (lastActor + 1) % state.playerCount);
   const activeSeat = rotation.find((seat) => needsAction.includes(seat)) ?? null;
-  const startFolded = foldedBefore(state, street);
-  const forced = state.events.find((event) => event.round === street && event.type === "forced-bet" && event.kind !== "ante");
-  const couldBetAtStart = state.players.filter((player) => !startFolded.has(player.seat) && player.stack > (previous[player.seat] ?? 0) + (forced && "seat" in forced && forced.seat === player.seat && forced.type === "forced-bet" ? forced.amount : 0) + EPSILON).length;
-  const raiseCapped = !(state.limitRules.headsUpUncapped && couldBetAtStart === 2) && betCount >= state.limitRules.maxBets;
-  const canRaise = activeSeat !== null && actionable.length > 1 && !raiseCapped && (!acted.has(activeSeat) || lastBet - (actedAtBet[activeSeat] ?? lastBet) >= unit / 2 - EPSILON);
+  const canRaise = activeSeat !== null && actionable.length > 1 && (!acted.has(activeSeat) || lastBet - (actedAtBet[activeSeat] ?? lastBet) >= unit / 2 - EPSILON);
   const minRaise = fullTarget + unit;
   const bigBetTarget = fourthBigBetAvailable(state, street) && unit < state.smallBet * 2 ? fullTarget + state.smallBet * 2 : undefined;
   const allInTarget = activeSeat === null ? 0 : (bets[activeSeat] ?? 0) + Math.max(0, state.players[activeSeat].stack - (committed[activeSeat] ?? 0));
   const legalRaiseTargets = canRaise ? [...new Set([minRaise, ...(bigBetTarget !== undefined ? [bigBetTarget] : [])].map((target) => Math.min(target, allInTarget)))].filter((target) => target > lastBet + EPSILON) : [];
   return {
-    street, activeSeat, order, bets, committed, totalPot, lastBet, limitBet: unit, betCount, raiseCapped,
+    street, activeSeat, order, bets, committed, totalPot, lastBet, limitBet: unit, betCount,
     folded, allIn, playersLeft, handOver: playersLeft <= 1, roundClosed: activeSeat === null,
     toCall: activeSeat === null ? 0 : Math.max(0, lastBet - (bets[activeSeat] ?? 0)),
     canCheck: activeSeat !== null && (bets[activeSeat] ?? 0) >= lastBet - EPSILON,
@@ -341,7 +337,7 @@ export function recordStudAction(state: StudState, input: { seat: number; action
   let amount: number | undefined;
   let limitBet: number | undefined;
   if (input.action === "bet" || input.action === "raise") {
-    if (!betting.canRaise) throw new Error(betting.raiseCapped ? "Betting is capped" : "Betting has not reopened, or no opponent can respond");
+    if (!betting.canRaise) throw new Error("Betting has not reopened, or no opponent can respond");
     if (input.bigBet && betting.bigBetTarget === undefined) throw new Error("The fourth-street big bet is unavailable");
     const target = input.bigBet ? betting.bigBetTarget! : betting.minRaise;
     amount = Math.min(target, betting.allInTarget);

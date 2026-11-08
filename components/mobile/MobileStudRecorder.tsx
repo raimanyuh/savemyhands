@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, FileText, RotateCcw, Settings } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { fixedLimitWagerLabel, fixedLimitAllInHint } from "@/components/poker/fixed-limit-ui";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -33,11 +34,12 @@ function MobileStudBetting({ recorder }: { recorder: StudRecorderController }) {
   const sizing = studSizing(state, current);
   const act = (action: "fold" | "check" | "call" | "bet" | "raise", amount?: number, bigBet?: boolean) => apply((value) => recordStudAction(value, { seat: current.activeSeat!, action, amount, bigBet }));
   return <>
-    <p className="text-xs text-zinc-400">${current.limitBet} fixed bets · {current.betCount} bet{current.betCount === 1 ? "" : "s"}{current.raiseCapped ? " · capped" : ""}</p>
+    <p className="text-xs text-zinc-400">${current.limitBet} fixed bets</p>
     <div className="grid grid-cols-2 gap-2"><Button variant="outline" className="h-12 text-rose-300" onClick={() => act("fold")}>Fold</Button><Button variant="outline" className="h-12" onClick={() => act(current.canCheck ? "check" : "call")}>{current.canCheck ? "Check" : `Call $${sizing.call}`}</Button></div>
-    <Button className={primary} disabled={!sizing.canRaise} onClick={() => act(current.lastBet ? "raise" : "bet", sizing.minimum)}>{current.canComplete ? "Complete" : current.lastBet ? "Raise" : "Bet"} to ${sizing.minimum}</Button>
-    {sizing.bigTarget !== undefined && <><Button variant="outline" className="h-12 text-emerald-200" disabled={!sizing.canRaise} onClick={() => act(current.lastBet ? "raise" : "bet", sizing.bigTarget, true)}>{current.lastBet ? "Big raise" : "Big bet"} to ${sizing.bigTarget}</Button><p className="text-xs text-zinc-500">An open pair allows the bigger increment on fourth street.</p></>}
-    {!sizing.canRaise && <p className="text-xs text-zinc-500">{current.raiseCapped ? "This street has reached its bet cap." : "Raising is not open, or no opponent can respond."}</p>}
+    <Button className={primary} disabled={!sizing.canRaise} onClick={() => act(current.lastBet ? "raise" : "bet", sizing.minimum)}>{fixedLimitWagerLabel(current.canComplete ? "Complete" : current.lastBet ? "Raise" : "Bet", sizing.minimum, sizing.isAllIn)}</Button>
+    {sizing.canRaise && sizing.minimum < current.minRaise && <p className="text-xs text-amber-200">{fixedLimitAllInHint(current.minRaise, sizing.minimum)}</p>}
+    {sizing.bigTarget !== undefined && <><Button variant="outline" className="h-12 text-emerald-200" disabled={!sizing.canRaise} onClick={() => act(current.lastBet ? "raise" : "bet", sizing.bigTarget, true)}>{fixedLimitWagerLabel(current.lastBet ? "Big raise" : "Big bet", sizing.bigTarget, sizing.bigTarget >= current.allInTarget)}</Button><p className="text-xs text-zinc-500">An open pair allows the bigger increment on fourth street.</p></>}
+    {!sizing.canRaise && <p className="text-xs text-zinc-500">Raising is not open, or no opponent can respond.</p>}
   </>;
 }
 
@@ -161,8 +163,6 @@ export default function MobileStudRecorder({ recorder, onSwitchGame }: { recorde
           <label className="text-xs text-zinc-400">Bring-in<NumericInput aria-label="Bring-in" className="h-11 mt-1" value={state.bringIn} min={.01} max={state.smallBet} step="any" onCommit={(bringIn) => changeSetup({ bringIn })} /></label>
         </div>
         <p className="text-xs text-zinc-500">Big bet: ${state.smallBet * 2}. Cards are dealt clockwise after the last seat dealt; tied exposed boards use this order.</p>
-        <label className="text-xs text-zinc-400">Bet cap<select aria-label="Bet cap" className={selectClass} value={state.limitRules.maxBets} onChange={(event) => changeSetup({ limitRules: { ...state.limitRules, maxBets: Number(event.target.value) as 4 | 5 } })}><option value={4}>4 bets (bet + 3 raises)</option><option value={5}>5 bets (bet + 4 raises)</option></select></label>
-        <div className="flex items-center gap-3 text-xs text-zinc-300"><Checkbox checked={state.limitRules.headsUpUncapped} ariaLabel="Uncapped when a round starts heads-up" onChange={(headsUpUncapped) => changeSetup({ limitRules: { ...state.limitRules, headsUpUncapped } })} className="size-5" /><span>Uncapped when a round starts heads-up</span></div>
         {state.variant === "STUD_HIGH" && <div className="flex items-center gap-3 text-xs text-zinc-300"><Checkbox checked={state.limitRules.fourthStreetBigBet} ariaLabel="Allow a fourth-street big bet with an open pair" onChange={(fourthStreetBigBet) => changeSetup({ limitRules: { ...state.limitRules, fourthStreetBigBet } })} className="size-5" /><span>Allow a fourth-street big bet with an open pair</span></div>}
         {state.variant === "RAZZ" && <p className="text-xs text-emerald-200">Lowest five-card hand wins; aces are low and straights/flushes do not count. Highest door card brings in; lowest exposed hand acts first afterward.</p>}
         {state.variant === "STUD_HILO_8" && <p className="text-xs text-emerald-200">High and low split the pot. Low needs five different ranks, eight or lower; aces are low and straights/flushes do not count against low. Without a qualifying low, high wins the whole pot. Lowest door card brings in; highest exposed hand acts first afterward.</p>}

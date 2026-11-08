@@ -46,11 +46,10 @@ export function undoDrawmaha(state: DrawmahaState): DrawmahaState {
   return previous ? { ...core(previous), history: state.history.slice(0, -1) } : state;
 }
 export function initialDrawmahaState(args: { playerCount?: number; heroSeat?: number; sb?: number; bb?: number; stack?: number; limitRules?: DrawLimitRules } = {}): DrawmahaState {
-  const { playerCount = 6, heroSeat = 0, sb = 1, bb = 2, stack = 200, limitRules = { maxBets: 4, headsUpUncapped: false } } = args;
+  const { playerCount = 6, heroSeat = 0, sb = 1, bb = 2, stack = 200, limitRules = {} } = args;
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 7) throw new Error("Drawmaha supports 2 to 7 players");
   if (!Number.isInteger(heroSeat) || heroSeat < 0 || heroSeat >= playerCount) throw new Error("Hero seat is outside the table");
   if (![sb, bb, stack].every(Number.isFinite) || sb <= 0 || bb < sb || stack <= 0) throw new Error("Blinds and stacks must be positive");
-  if (![4, 5].includes(limitRules.maxBets)) throw new Error("Choose a four- or five-bet cap");
   return { phase: "setup", street: "preflop", playerCount, heroSeat, sb, bb, limitRules: { ...limitRules },
     players: Array.from({ length: playerCount }, (_, seat) => ({ seat, name: seat === heroSeat ? "Hero" : "", stack, cards: seat === heroSeat ? Array<string | null>(5).fill(null) : null })),
     startingCards: [], board: [], events: [], shownCards: {}, muckedSeats: [], history: [] };

@@ -40,7 +40,6 @@ export function changeStudSetup(state: StudState, patch: StudSetupPatch): StudSt
   });
   if (next.playerCount === state.playerCount && next.heroSeat === state.heroSeat && next.dealerSeat === state.dealerSeat &&
       next.ante === state.ante && next.bringIn === state.bringIn && next.smallBet === state.smallBet &&
-      next.limitRules.maxBets === state.limitRules.maxBets && next.limitRules.headsUpUncapped === state.limitRules.headsUpUncapped &&
       next.limitRules.fourthStreetBigBet === state.limitRules.fourthStreetBigBet) return state;
   for (let seat = 0; seat < playerCount; seat++) {
     const source = seat === heroSeat ? state.players[state.heroSeat] : seat === state.heroSeat ? state.players[heroSeat] : state.players[seat];
@@ -58,7 +57,7 @@ export function studSizing(state: StudState, betting: NonNullable<ReturnType<typ
   const remaining = betting.activeSeat === null ? 0 : Math.max(0, state.players[betting.activeSeat].stack - (betting.committed[betting.activeSeat] ?? 0));
   const minimum = Math.min(betting.minRaise, betting.allInTarget);
   const bigTarget = betting.bigBetTarget === undefined ? undefined : Math.min(betting.bigBetTarget, betting.allInTarget);
-  return { call: Math.min(betting.toCall, remaining), minimum,
+  return { call: Math.min(betting.toCall, remaining), minimum, isAllIn: minimum >= betting.allInTarget,
     bigTarget: bigTarget !== minimum ? bigTarget : undefined,
     canRaise: betting.canRaise && minimum > betting.lastBet,
   };

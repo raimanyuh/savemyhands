@@ -113,25 +113,25 @@ describe("Seven-Card Stud eight-or-better domain", () => {
     expect(() => act(state, { seat: 0, action: "bet", amount: 4, bigBet: true })).toThrow("unavailable");
     expect(() => act(state, { seat: 0, action: "bet", amount: 4 })).toThrow("Fixed-limit");
   });
-  it.each([4, 5] as const)("retains a %i-bet cap and switches to the big increment on fifth street", (maxBets) => {
+  it.each([4, 5] as const)("ignores a legacy %i-bet cap and switches to the big increment on fifth street", (maxBets) => {
     let state = startStudHand(setup(splitHands, { limitRules: { maxBets, headsUpUncapped: false, fourthStreetBigBet: false } }));
     for (let i = 0; i < maxBets; i++) {
       const current = betting(state)!;
       state = act(state, { seat: current.activeSeat!, action: "raise", amount: current.minRaise });
     }
-    expect(betting(state)).toMatchObject({ raiseCapped: true, canRaise: false, betCount: maxBets });
+    expect(betting(state)).toMatchObject({ canRaise: true, betCount: maxBets });
     state = deal(advance(finishBetting(state)));
     expect(betting(state)?.limitBet).toBe(2);
     state = deal(advance(finishBetting(state)));
     expect(betting(state)).toMatchObject({ limitBet: 4, legalRaiseTargets: [4] });
   });
-  it("retains the optional uncapped heads-up limit rule", () => {
+  it("permits repeated heads-up raises with legacy metadata", () => {
     let state = startStudHand(setup(splitHands.slice(0, 2), { limitRules: { maxBets: 4, headsUpUncapped: true, fourthStreetBigBet: false } }));
     for (let i = 0; i < 6; i++) {
       const current = betting(state)!;
       state = act(state, { seat: current.activeSeat!, action: "raise", amount: current.minRaise });
     }
-    expect(betting(state)).toMatchObject({ betCount: 6, canRaise: true, raiseCapped: false });
+    expect(betting(state)).toMatchObject({ betCount: 6, canRaise: true });
   });
   it.each([0, 2])("splits high and low with hero at seat %i, preserving all streets and private downcards", (heroSeat) => {
     const state = revealAll(complete(splitHands, startStudHand(setup(splitHands, { heroSeat }))));

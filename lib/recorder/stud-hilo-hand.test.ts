@@ -85,7 +85,7 @@ describe("Stud/8 save → load → replay", () => {
     expect(hand).toMatchObject({ name: "Stud/8 night", date: "Oct 25, 26", stakes: "2/4 FL", loc: "Home", positions: "S1", multiway: true,
       board: ["—", "—", "—", "—", "—"], type: "LP", result: 8.125, notes: "Split pot",
       _full: { schemaVersion: 2, game: { family: "stud", variant: "STUD_HILO_8", bettingStructure: "FL" },
-        studRules: { ante: .25, bringIn: 1, smallBet: 2, dealerSeat: 2, maxBets: 4, headsUpUncapped: false, fourthStreetBigBet: false },
+        studRules: { ante: .25, bringIn: 1, smallBet: 2, dealerSeat: 2, fourthStreetBigBet: false },
         actions: [], board: [], sb: 0, bb: 0, muckedSeats: [2], date: "2026-10-25" } });
     expect(gameTypeOf(hand)).toBe("STUD_HILO_8");
     expect(GAME_LABEL[gameTypeOf(hand)]).toBe("Stud Hi/Lo 8");

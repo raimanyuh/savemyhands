@@ -74,26 +74,26 @@ describe("fixed-limit Triple Draw", () => {
     expect(() => act(state, { seat: 1, action: "bet", amount: 2 })).toThrow("Fixed-limit");
   });
 
-  it("caps at four bets including the blind, and supports a five-bet table", () => {
+  it("allows raises beyond legacy four- and five-bet limits", () => {
     let state = start();
     for (const [seat, amount] of [[0,4], [1,6], [2,8]]) state = act(state, { seat, action: "raise", amount });
-    expect(betting(state)).toMatchObject({ betCount: 4, raiseCapped: true, canRaise: false });
-    expect(() => act(state, { seat: 0, action: "raise", amount: 10 })).toThrow("capped");
+    expect(betting(state)).toMatchObject({ betCount: 4, canRaise: true });
+    expect(() => act(state, { seat: 0, action: "raise", amount: 10 })).not.toThrow();
     let five = start({ limitRules: { maxBets: 5, headsUpUncapped: false } });
     for (const [seat, amount] of [[0,4], [1,6], [2,8], [0,10]]) five = act(five, { seat, action: "raise", amount });
-    expect(betting(five)).toMatchObject({ betCount: 5, raiseCapped: true });
+    expect(betting(five)).toMatchObject({ betCount: 5, canRaise: true });
   });
 
-  it("uncaps a heads-up starting round only when the table setting allows it", () => {
+  it("ignores legacy cap settings in heads-up and multiway rounds", () => {
     let state = start({ playerCount: 2, limitRules: { maxBets: 4, headsUpUncapped: true } });
     for (const [seat, amount] of [[0,4], [1,6], [0,8], [1,10]]) state = act(state, { seat, action: "raise", amount });
-    expect(betting(state)).toMatchObject({ raiseCapped: false, canRaise: true, minRaise: 12 });
+    expect(betting(state)).toMatchObject({ canRaise: true, minRaise: 12 });
     let multiway = start({ limitRules: { maxBets: 4, headsUpUncapped: true } });
     multiway = act(multiway, { seat: 0, action: "raise", amount: 4 });
     multiway = act(multiway, { seat: 1, action: "raise", amount: 6 });
     multiway = act(multiway, { seat: 2, action: "fold" });
     multiway = act(multiway, { seat: 0, action: "raise", amount: 8 });
-    expect(betting(multiway)?.raiseCapped).toBe(true);
+    expect(betting(multiway)?.canRaise).toBe(true);
   });
 
   it.each([{ extra: .5, reopens: false, next: 4 }, { extra: 1, reopens: true, next: 5 }])("handles a $extra short all-in over a $2 bet", ({ extra, reopens, next }) => {
@@ -113,7 +113,7 @@ describe("fixed-limit Triple Draw", () => {
     state = updateSingleDrawPlayer(state, 2, { stack: 2 });
     state = startSingleDrawHand(setSingleDrawStartingCards(state, 0, cards));
     for (const [seat, amount] of [[0,4], [1,6], [0,8], [1,10]]) state = act(state, { seat, action: "raise", amount });
-    expect(betting(state)).toMatchObject({ betCount: 5, raiseCapped: false, canRaise: true });
+    expect(betting(state)).toMatchObject({ betCount: 5, canRaise: true });
   });
 
   it("keeps all three draws when everyone is all-in before the first draw", () => {
@@ -199,7 +199,7 @@ describe("fixed-limit Triple Draw", () => {
     expect(undoSingleDraw(recycled)).toEqual(state);
   });
 
-  it("preserves profiles, cards and cap rules when changing format in setup", () => {
+  it("preserves profiles, cards and legacy metadata when changing format in setup", () => {
     const state = setSingleDrawStartingCards(initialSingleDrawState(), 0, cards);
     const triple = changeSingleDrawSetup(state, { variant: "2-7_TRIPLE_DRAW", limitRules: { maxBets: 5, headsUpUncapped: true } });
     expect(triple).toMatchObject({ variant: "2-7_TRIPLE_DRAW", limitRules: { maxBets: 5, headsUpUncapped: true } });
@@ -212,7 +212,7 @@ describe("Triple Draw save and replay", () => {
   it("round-trips fixed-limit metadata, all three exchanges and the shared result", () => {
     const hand = save(complete(true));
     expect(hand).toMatchObject({ result: 24, stakes: "2/4 FL", multiway: true, _full: {
-      game: { family: "draw", variant: "2-7_TRIPLE_DRAW", bettingStructure: "FL" }, drawRules: { maxBets: 4, headsUpUncapped: false },
+      game: { family: "draw", variant: "2-7_TRIPLE_DRAW", bettingStructure: "FL" }, drawRules: {},
     } });
     expect(gameTypeOf(hand)).toBe("2-7_TRIPLE_DRAW");
     expect(holeCountOf(hand)).toBe(5);

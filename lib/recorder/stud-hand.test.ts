@@ -72,7 +72,7 @@ describe("Stud save → load → replay", () => {
       name: "Stud night", date: "Oct 23, 26", stakes: "2/4 FL", loc: "Home", positions: "S1", multiway: true,
       board: ["—","—","—","—","—"], result: 32.5, notes: "Rolled up", type: "LP",
       _full: { schemaVersion: 2, game: { family: "stud", variant: "STUD_HIGH", bettingStructure: "FL" },
-        studRules: { ante: .25, bringIn: 1, smallBet: 2, dealerSeat: 2, maxBets: 4, headsUpUncapped: false, fourthStreetBigBet: true },
+        studRules: { ante: .25, bringIn: 1, smallBet: 2, dealerSeat: 2, fourthStreetBigBet: true },
         sb: 0, bb: 0, actions: [], board: [], heroPosition: 0, playerCount: 3, muckedSeats: [2], date: "2026-10-23" },
     });
     expect(potTypeOf(hand)).toBe("—");

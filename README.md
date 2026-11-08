@@ -35,6 +35,18 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Fixed-limit recording
+
+Badugi, Triple Draw, Drawmaha Hi, Stud High, Razz and Stud Hi/Lo have no
+software limit on the number of raises. Players manage table rules themselves.
+Older saves with cap settings still load; those obsolete settings are ignored.
+
+Starting stacks still determine all-ins. With 50/75 blinds, the small bet is
+75 and full predraw raises are to 150, 225, 300 and so on when chips are
+available. If a player has a recorded 200-chip stack, a raise over 150 is a
+200 all-in. The controls label it explicitly and show the full 225 target.
+Enter the actual starting stacks in setup before recording.
+
 ## Drawmaha Hi release flag
 
 `ENABLE_DRAWMAHA_HIGH=true` independently enables fixed-limit five-card
@@ -46,8 +58,8 @@ database migration is needed.
 
 The sequence is preflop betting → flop/betting → all live players declare
 0–5 discards → replacements in button order → turn/betting → river/betting.
-All-in players still draw. Small bets apply preflop/flop, big bets turn/river;
-the four/five-bet cap and heads-up exception are configurable. Each pot splits
+All-in players still draw. Small bets apply preflop/flop, big bets turn/river.
+The software does not limit raise counts. Each pot splits
 equally between Omaha high (exactly two final hole cards plus three board cards)
 and five-card draw high (all five final hole cards, no board). Both halves always
 pay, including ties, scoops and side pots. Fractional shares remain exact under
