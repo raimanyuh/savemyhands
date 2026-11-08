@@ -9,10 +9,11 @@ import { fixedLimitWagerLabel, fixedLimitAllInHint } from "@/components/poker/fi
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import StartingStacks from "@/components/poker/StartingStacks";
 import NumericInput from "@/components/poker/NumericInput";
 import { startRouteProgress } from "@/lib/route-progress";
 import {
-  advanceStudPhase, recordStudAction, recordStudDeal, setStudMucked, setStudShownCards,
+  advanceStudPhase, setAllStudStacks, recordStudAction, recordStudDeal, setStudMucked, setStudShownCards,
   setStudStartingCards, startStudHand, studBringInSeat, unavailableStudCards, updateStudPlayer, type StudState,
 } from "@/components/poker/stud-engine";
 import { changeStudSetup, formatStudAmount, missingStudSetupSeats, nextStudPhaseLabel, studGameLabel, studLogEntries, studSizing, studStakesLabel } from "@/components/poker/stud-ui";
@@ -166,6 +167,7 @@ export default function MobileStudRecorder({ recorder, onSwitchGame }: { recorde
         {state.variant === "STUD_HIGH" && <div className="flex items-center gap-3 text-xs text-zinc-300"><Checkbox checked={state.limitRules.fourthStreetBigBet} ariaLabel="Allow a fourth-street big bet with an open pair" onChange={(fourthStreetBigBet) => changeSetup({ limitRules: { ...state.limitRules, fourthStreetBigBet } })} className="size-5" /><span>Allow a fourth-street big bet with an open pair</span></div>}
         {state.variant === "RAZZ" && <p className="text-xs text-emerald-200">Lowest five-card hand wins; aces are low and straights/flushes do not count. Highest door card brings in; lowest exposed hand acts first afterward.</p>}
         {state.variant === "STUD_HILO_8" && <p className="text-xs text-emerald-200">High and low split the pot. Low needs five different ranks, eight or lower; aces are low and straights/flushes do not count against low. Without a qualifying low, high wins the whole pot. Lowest door card brings in; highest exposed hand acts first afterward.</p>}
+        <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllStudStacks(current, stack))} />
         {state.players.map((player) => <div key={player.seat} className="grid grid-cols-[28px_1fr_84px] items-center gap-2"><span className="text-xs text-zinc-400">S{player.seat + 1}</span><Input aria-label={`S${player.seat + 1} name`} className="h-11" value={player.name} onChange={(event) => apply((value) => updateStudPlayer(value, player.seat, { name: event.target.value }))} /><NumericInput aria-label={`S${player.seat + 1} stack`} className="h-11" value={player.stack} min={.01} step="any" onCommit={(stack) => apply((value) => updateStudPlayer(value, player.seat, { stack }))} /></div>)}
         <Button variant="outline" className="h-11" onClick={onSwitchGame}>Hold’em / Omaha</Button>
       </div>

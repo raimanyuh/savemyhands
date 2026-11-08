@@ -13,11 +13,12 @@ import { useIsMobile } from "@/lib/use-is-mobile";
 import MobileStudRecorder from "@/components/mobile/MobileStudRecorder";
 import type { ActionType } from "./engine";
 import { CardRow } from "./CardPicker";
+import StartingStacks from "./StartingStacks";
 import NumericInput from "./NumericInput";
 import StudTable from "./StudTable";
 import StudAwards from "./StudAwards";
 import {
-  advanceStudPhase, recordStudAction, recordStudDeal,
+  advanceStudPhase, setAllStudStacks, recordStudAction, recordStudDeal,
   setStudMucked, setStudShownCards, setStudStartingCards, startStudHand,
   studBringInSeat, unavailableStudCards, updateStudPlayer, type StudState,
 } from "./stud-engine";
@@ -143,6 +144,7 @@ export function DesktopStudRecorder({ recorder, onSwitchGame }: { recorder: Stud
             {state.variant === "STUD_HIGH" && <div className="flex items-center gap-3 text-xs text-zinc-300"><Checkbox checked={state.limitRules.fourthStreetBigBet} ariaLabel="Allow a fourth-street big bet with an open pair" onChange={(fourthStreetBigBet) => changeSetup({ limitRules: { ...state.limitRules, fourthStreetBigBet } })} className="size-5" /><span>Allow a fourth-street big bet with an open pair</span></div>}
             {state.variant === "RAZZ" && <p className="text-xs text-emerald-200">Lowest five-card hand wins; aces are low and straights/flushes do not count. The highest door card brings in, then the lowest exposed hand acts first.</p>}
             {state.variant === "STUD_HILO_8" && <p className="text-xs text-emerald-200">High and low split the pot. Low needs five different ranks, eight or lower; aces are low and straights/flushes do not count against low. Without a qualifying low, high wins the whole pot. Lowest door card brings in; highest exposed hand acts first afterward.</p>}
+            <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllStudStacks(current, stack))} />
             <p className="text-xs text-zinc-500">Click each seat’s name or stack on the table to edit it.</p>
             <Button variant="outline" onClick={onSwitchGame}><ArrowLeft size={14} /> Hold’em / Omaha</Button>
           </div></>}

@@ -1,3 +1,4 @@
+import { blindSetupError, playersWithStartingStack } from "./setup-validation";
 // Shared NL Single Draw / FL Triple Draw state machine. Legacy export
 // names remain stable for the existing recorder and saved-hand adapters.
 import type { ActionType } from "./engine";
@@ -153,9 +154,7 @@ export function initialSingleDrawState(args: {
   }
   const sb = args.sb ?? 1;
   const bb = args.bb ?? 2;
-  if (sb <= 0 || bb <= 0 || sb > bb) {
-    throw new Error("Blinds must be positive and the big blind must be largest");
-  }
+  if (![sb, bb].every(Number.isFinite)) throw new Error("Blinds must be finite numbers");
   if (stack <= 0) throw new Error("Starting stack must be positive");
   const limitRules = args.limitRules ?? {};
   return {
@@ -294,8 +293,15 @@ export function updateSingleDrawPlayer(
   return commit(state, { ...coreOf(state), players });
 }
 
+export function setAllSingleDrawStacks(state: SingleDrawState, stack: number): SingleDrawState {
+  if (state.phase !== "setup") throw new Error("Player setup is locked");
+  return commit(state, { ...coreOf(state), players: playersWithStartingStack(state.players, stack) });
+}
+
 export function startSingleDrawHand(state: SingleDrawState): SingleDrawState {
   if (state.phase !== "setup") throw new Error("Hand has already started");
+  const error = blindSetupError(state.sb, state.bb);
+  if (error) throw new Error(error);
   if (!completeCards(state.players[state.heroSeat]?.cards ?? null, state.variant)) {
     throw new Error(`Hero needs ${drawCardCount(state.variant)} starting cards`);
   }

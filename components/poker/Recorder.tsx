@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useReducer,
@@ -28,6 +29,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { blindSetupError } from "./setup-validation";
 import { useToast } from "@/components/ui/toast";
 import { Header, Shell } from "@/components/Shell";
 import { useIsSideLayout } from "@/lib/use-is-side-layout";
@@ -2049,6 +2051,11 @@ export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStu
   const [state, dispatch] = useReducer(reducer, initialSetup, (setup) =>
     setup ?? initialStateFromDefaults(),
   );
+  const startHand = useCallback(() => {
+    const error = state.bombPotOn ? null : blindSetupError(state.sb, state.bb);
+    if (error) { toast.error(error); return; }
+    dispatch({ type: "startPlay" });
+  }, [state.bombPotOn, state.sb, state.bb, toast]);
   // Tracks the in-flight save so the button can disable itself while the
   // server action runs.
   const [savePending, startSave] = useTransition();
@@ -2133,11 +2140,11 @@ export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStu
       // empty area first to clear focus.
       if (tag === "BUTTON") return;
       e.preventDefault();
-      dispatch({ type: "startPlay" });
+      startHand();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state.phase, state.players, state.heroPosition, dispatch]);
+  }, [state.phase, state.players, state.heroPosition, startHand]);
 
   // Used cards (so the picker greys out duplicates). Aggregates both
   // boards in double-board mode so a card on board 1 can't be re-picked
@@ -2470,7 +2477,7 @@ export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStu
           derived={derived}
           dispatch={dispatch}
           pot={pot}
-          onStart={() => dispatch({ type: "startPlay" })}
+          onStart={startHand}
           popoverOpen={setupPopoverOpen}
           setPopoverOpen={setSetupPopoverOpen}
           logOpen={logOpen}

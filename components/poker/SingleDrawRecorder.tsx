@@ -15,11 +15,12 @@ import { drawCardCount } from "./game-format";
 import { drawCountForVariant } from "./draw-engine";
 import { CardRow } from "./CardPicker";
 import DrawTable from "./DrawTable";
+import StartingStacks from "./StartingStacks";
 import NumericInput from "./NumericInput";
 import DrawFormatSettings from "./DrawFormatSettings";
 import { POSITION_NAMES } from "./lib";
 import {
-  advanceSingleDrawPhase, deriveSingleDrawBetting, recordSingleDrawAction,
+  advanceSingleDrawPhase, setAllSingleDrawStacks, deriveSingleDrawBetting, recordSingleDrawAction,
   recordSingleDrawDecision, setSingleDrawMucked, setSingleDrawShownCards,
   setSingleDrawStartingCards, startSingleDrawHand, updateSingleDrawPlayer, type SingleDrawState,
 } from "./single-draw-engine";
@@ -168,8 +169,9 @@ function DesktopSingleDrawRecorder({ recorder, onSwitchGame, enableBadugi }: {
             <label className="text-xs text-zinc-400">Players<select aria-label="Players" className="mt-1 h-9 w-full rounded-md border border-white/15 bg-zinc-900 px-2 text-zinc-100" value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
             <label className="text-xs text-zinc-400">Hero position<select aria-label="Hero position" className="mt-1 h-9 w-full rounded-md border border-white/15 bg-zinc-900 px-2 text-zinc-100" value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{positions.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
             <label className="text-xs text-zinc-400">Small blind<NumericInput aria-label="Small blind" value={state.sb} min={0.01} step="any" onCommit={(sb) => changeSetup({ sb })} /></label>
-            <label className="text-xs text-zinc-400">Big blind<NumericInput aria-label="Big blind" value={state.bb} min={state.sb} step="any" onCommit={(bb) => changeSetup({ bb })} /></label>
+            <label className="text-xs text-zinc-400">Big blind<NumericInput aria-label="Big blind" value={state.bb} min={0.01} step="any" onCommit={(bb) => changeSetup({ bb })} /></label>
           </div>
+          <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllSingleDrawStacks(current, stack))} />
           <p className="text-xs text-zinc-500">Click each seat’s name or stack on the table to edit it.</p>
           <Button variant="outline" onClick={onSwitchGame}><ArrowLeft size={14} /> Hold’em / Omaha</Button>
         </div></>}

@@ -1,3 +1,4 @@
+import { blindSetupError, playersWithStartingStack } from "./setup-validation";
 import type { ActionType, Player, Street } from "./engine";
 import type { HandTimelineEvent } from "./game-format";
 import { applyKnownDraw } from "./draw-engine";
@@ -49,7 +50,7 @@ export function initialDrawmahaState(args: { playerCount?: number; heroSeat?: nu
   const { playerCount = 6, heroSeat = 0, sb = 1, bb = 2, stack = 200, limitRules = {} } = args;
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 7) throw new Error("Drawmaha supports 2 to 7 players");
   if (!Number.isInteger(heroSeat) || heroSeat < 0 || heroSeat >= playerCount) throw new Error("Hero seat is outside the table");
-  if (![sb, bb, stack].every(Number.isFinite) || sb <= 0 || bb < sb || stack <= 0) throw new Error("Blinds and stacks must be positive");
+  if (![sb, bb, stack].every(Number.isFinite) || stack <= 0) throw new Error("Blinds and stacks must be positive");
   return { phase: "setup", street: "preflop", playerCount, heroSeat, sb, bb, limitRules: { ...limitRules },
     players: Array.from({ length: playerCount }, (_, seat) => ({ seat, name: seat === heroSeat ? "Hero" : "", stack, cards: seat === heroSeat ? Array<string | null>(5).fill(null) : null })),
     startingCards: [], board: [], events: [], shownCards: {}, muckedSeats: [], history: [] };
@@ -96,8 +97,14 @@ export function deriveDrawmahaBetting(state: DrawmahaCore) {
 export function drawmahaFolded(state: DrawmahaCore): number[] {
   return state.events.flatMap((event) => event.type === "action" && event.action === "fold" ? [event.seat] : []);
 }
+export function setAllDrawmahaStacks(state: DrawmahaState, stack: number): DrawmahaState {
+  return setupDrawmaha(state, { players: playersWithStartingStack(state.players, stack) });
+}
+
 export function startDrawmaha(state: DrawmahaState): DrawmahaState {
   if (state.phase !== "setup") throw new Error("Hand has already started");
+  const error = blindSetupError(state.sb, state.bb);
+  if (error) throw new Error(error);
   const cards = state.players[state.heroSeat].cards;
   if (!cards || cards.length !== 5 || cards.some((card) => !card)) throw new Error("Hero needs five starting cards");
   validateDrawmahaCards(cards as string[]);

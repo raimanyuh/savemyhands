@@ -23,6 +23,7 @@ import { useRouter } from "next/navigation";
 import { startRouteProgress } from "@/lib/route-progress";
 import { ChevronLeft, Settings } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { blindSetupError } from "@/components/poker/setup-validation";
 import { useToast } from "@/components/ui/toast";
 import { POSITION_NAMES } from "@/components/poker/lib";
 import {
@@ -1147,6 +1148,7 @@ function SetupCTA({
   state: RecorderState;
   dispatch: React.Dispatch<Parameters<typeof reducer>[1]>;
 }) {
+  const toast = useToast();
   const heroCards = state.players[state.heroPosition]?.cards ?? [];
   const need = heroCards.length;
   const filledCount = heroCards.filter(Boolean).length;
@@ -1166,7 +1168,11 @@ function SetupCTA({
     <button
       type="button"
       disabled={!filled}
-      onClick={() => dispatch({ type: "startPlay" })}
+      onClick={() => {
+        const error = state.bombPotOn ? null : blindSetupError(state.sb, state.bb);
+        if (error) { toast.error(error); return; }
+        dispatch({ type: "startPlay" });
+      }}
       style={{
         width: "100%",
         height: 56,

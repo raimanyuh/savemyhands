@@ -1,3 +1,4 @@
+import { playersWithStartingStack } from "./setup-validation";
 // Stud High, Razz and Stud/8 domain. Each variant stays hidden until its
 // save/replay/UI adapters are complete. Seat numbers run clockwise; unlike
 // the community engine, they carry no blind/position semantics.
@@ -125,6 +126,13 @@ export function setStudStartingCards(state: StudState, seat: number, cards: (Car
   assertUniqueCards(next);
   return commit(state, next);
 }
+export function setAllStudStacks(state: StudState, stack: number): StudState {
+  if (state.phase !== "setup") throw new Error("Player setup is locked");
+  const next = coreOf(state);
+  next.players = playersWithStartingStack(next.players, stack);
+  return commit(state, next);
+}
+
 export function updateStudPlayer(state: StudState, seat: number, patch: { name?: string; stack?: number }): StudState {
   if (state.phase !== "setup") throw new Error("Player setup is locked");
   assertSeat(state, seat);

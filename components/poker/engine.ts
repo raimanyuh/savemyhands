@@ -1,5 +1,6 @@
 // Recorder state + reducer + derived street state.
 
+import { blindSetupError } from "./setup-validation";
 import { POSITION_NAMES, postflopOrder, preflopOrder } from "./lib";
 
 export type Street = "preflop" | "flop" | "turn" | "river";
@@ -413,6 +414,7 @@ export function reducer(state: RecorderState, ev: Event): RecorderState {
       return { ...state, [which]: next };
     }
     case "startPlay":
+      if (!state.bombPotOn && blindSetupError(state.sb, state.bb)) return state;
       // Always start at preflop. Bomb pots stay in preflop only long
       // enough for the auto-closed `deriveStreet` (no actions needed
       // since antes are dead) to trigger the existing "Deal flop" CTA

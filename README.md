@@ -37,6 +37,16 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Fixed-limit recording
 
+In blind-game setup, edit small and big blinds in either order. The recorder
+validates the pair when you start the hand and retains the draft if correction
+is needed. Starting requires positive blinds with the big blind at least as
+large as the small blind; bomb pots use their ante instead.
+
+Draw and Stud setup menus include a **Starting stack → Apply to all** control
+on desktop and phone. Set the common stack once, then adjust individual
+players as needed. Applying the common stack preserves names and cards and
+can be undone as one change before play starts.
+
 Badugi, Triple Draw, Drawmaha Hi, Stud High, Razz and Stud Hi/Lo have no
 software limit on the number of raises. Players manage table rules themselves.
 Older saves with cap settings still load; those obsolete settings are ignored.

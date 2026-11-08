@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { fixedLimitWagerLabel, fixedLimitAllInHint } from "@/components/poker/fixed-limit-ui";
 import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import StartingStacks from "@/components/poker/StartingStacks";
 import NumericInput from "@/components/poker/NumericInput";
 import DrawFormatSettings from "@/components/poker/DrawFormatSettings";
 import { POSITION_NAMES } from "@/components/poker/lib";
 import {
-  advanceSingleDrawPhase, recordSingleDrawAction, recordSingleDrawDecision, setSingleDrawMucked,
+  advanceSingleDrawPhase, setAllSingleDrawStacks, recordSingleDrawAction, recordSingleDrawDecision, setSingleDrawMucked,
   setSingleDrawShownCards, setSingleDrawStartingCards, startSingleDrawHand, updateSingleDrawPlayer,
 } from "@/components/poker/single-draw-engine";
 import { changeSingleDrawSetup, drawRoundLabel, drawGameLabel, drawStakesLabel, drawLogEntries, nextDrawPhaseLabel, knownSingleDrawCards, singleDrawSizing } from "@/components/poker/single-draw-ui";
@@ -180,8 +181,9 @@ export default function MobileSingleDrawRecorder({ recorder, onSwitchGame, enabl
           <label className="text-xs text-zinc-400">Players<select aria-label="Players" className="mt-1 h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-2" value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
           <label className="text-xs text-zinc-400">Hero position<select aria-label="Hero position" className="mt-1 h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-2" value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{positions.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
           <label className="text-xs text-zinc-400">Small blind<NumericInput aria-label="Small blind" className="h-11 mt-1" value={state.sb} min={0.01} step="any" onCommit={(sb) => changeSetup({ sb })} /></label>
-          <label className="text-xs text-zinc-400">Big blind<NumericInput aria-label="Big blind" className="h-11 mt-1" value={state.bb} min={state.sb} step="any" onCommit={(bb) => changeSetup({ bb })} /></label>
+          <label className="text-xs text-zinc-400">Big blind<NumericInput aria-label="Big blind" className="h-11 mt-1" value={state.bb} min={0.01} step="any" onCommit={(bb) => changeSetup({ bb })} /></label>
         </div>
+        <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllSingleDrawStacks(current, stack))} />
         {state.players.map((player) => <div key={player.seat} className="grid grid-cols-[48px_1fr_84px] items-center gap-2"><span className="text-xs text-zinc-400">{positions[player.seat]}</span><Input aria-label={`${positions[player.seat]} name`} className="h-11" value={player.name} onChange={(event) => apply((current) => updateSingleDrawPlayer(current, player.seat, { name: event.target.value }))} /><NumericInput aria-label={`${positions[player.seat]} stack`} className="h-11" value={player.stack} min={0.01} step="any" onCommit={(stack) => apply((current) => updateSingleDrawPlayer(current, player.seat, { stack }))} /></div>)}
         <Button variant="outline" className="h-12" onClick={onSwitchGame}>Hold’em / Omaha</Button>
       </div>
