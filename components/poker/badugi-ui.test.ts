@@ -27,11 +27,8 @@ describe("Badugi responsive presentation", () => {
     expect(drawRankLabel("BADUGI", visible.map((slot, index) => index === 2 ? { ...slot, present: false } : slot))).toBeUndefined();
     expect(drawRankLabel("2-7_TRIPLE_DRAW", visible)).toBeUndefined();
   });
-  it("only offers Badugi when enabled and explains the fixed-limit four-card rules", () => {
-    const state = initialSingleDrawState();
-    const hidden = renderToStaticMarkup(createElement(DrawFormatSettings, { state, onChange: () => {} }));
-    expect(hidden).not.toContain('value="BADUGI"');
-    const enabled = renderToStaticMarkup(createElement(DrawFormatSettings, { state: initialSingleDrawState({ variant: "BADUGI" }), enableBadugi: true, onChange: () => {} }));
+  it("explains the fixed-limit four-card rules", () => {
+    const enabled = renderToStaticMarkup(createElement(DrawFormatSettings, { state: initialSingleDrawState({ variant: "BADUGI" }) }));
     expect(enabled).toContain("Four cards");
     expect(enabled).toContain("three draws");
     expect(enabled).not.toContain('aria-label="Bet cap"');

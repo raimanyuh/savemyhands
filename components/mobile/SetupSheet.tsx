@@ -1,5 +1,8 @@
 "use client";
 
+import GameSelector from "@/components/poker/GameSelector";
+import { isCommunityGame, type RecorderGame, type RecorderGameOption } from "@/components/poker/recorder-games";
+
 // Mobile setup sheet — replaces the desktop "Stakes & seats" popover.
 // Same controls; vertical bottom-sheet layout instead of a wide
 // horizontal popover.
@@ -15,7 +18,6 @@ import { useState } from "react";
 import {
   readSetupDefaults,
   writeSetupDefaults,
-  type GameType,
   type RecorderState,
 } from "@/components/poker/engine";
 import type { reducer } from "@/components/poker/engine";
@@ -30,12 +32,8 @@ export type SetupSheetProps = {
   onClose: () => void;
   state: RecorderState;
   dispatch: React.Dispatch<Parameters<typeof reducer>[1]>;
-  onSelectSingleDraw?: () => void;
-  onSelectStud?: () => void;
-  onSelectRazz?: () => void;
-  onSelectStudHilo?: () => void;
-  onSelectBadugi?: () => void;
-  onSelectDrawmaha?: () => void;
+  gameOptions?: readonly RecorderGameOption[];
+  onSelectGame?: (game: RecorderGame) => void;
 };
 
 export function SetupSheet({
@@ -43,12 +41,8 @@ export function SetupSheet({
   onClose,
   state,
   dispatch,
-  onSelectSingleDraw,
-  onSelectStud,
-  onSelectRazz,
-  onSelectStudHilo,
-  onSelectBadugi,
-  onSelectDrawmaha,
+  gameOptions,
+  onSelectGame,
 }: SetupSheetProps) {
   const {
     playerCount,
@@ -179,26 +173,7 @@ export function SetupSheet({
         className="flex flex-col"
         style={{ padding: "8px 16px 16px", gap: 18 }}
       >
-        {/* Game */}
-        {setupOnly && onSelectSingleDraw && <button type="button" onClick={onSelectSingleDraw} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">2–7 Single / Triple Draw</button>}
-        {setupOnly && onSelectStud && <button type="button" onClick={onSelectStud} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Seven-Card Stud High</button>}
-        {setupOnly && onSelectRazz && <button type="button" onClick={onSelectRazz} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Razz</button>}
-        {setupOnly && onSelectDrawmaha && <button type="button" onClick={onSelectDrawmaha} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">5-Card Drawmaha Hi</button>}
-        {setupOnly && onSelectBadugi && <button type="button" onClick={onSelectBadugi} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Badugi</button>}
-        {setupOnly && onSelectStudHilo && <button type="button" onClick={onSelectStudHilo} className="min-h-12 rounded-xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 font-semibold text-sm">Stud Hi/Lo 8</button>}
-        <Row label="Game">
-          <ChipGroup
-            options={[
-              { value: "NLHE", label: "Hold'em" },
-              { value: "PLO4", label: "PLO4" },
-              { value: "PLO5", label: "PLO5" },
-            ]}
-            value={gameType}
-            onChange={(v) =>
-              dispatch({ type: "setGameType", gameType: v as GameType })
-            }
-          />
-        </Row>
+        <GameSelector value={gameType} options={gameOptions} disabled={!setupOnly} onChange={(game) => isCommunityGame(game) ? dispatch({ type: "setGameType", gameType: game }) : onSelectGame?.(game)} />
 
         {/* Players */}
         <Row label="Players">
@@ -427,47 +402,6 @@ function Row({
         {label}
       </span>
       <div className="flex-1 flex items-center min-h-9">{children}</div>
-    </div>
-  );
-}
-
-function ChipGroup<T extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: { value: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {options.map((opt) => {
-        const active = value === opt.value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => onChange(opt.value)}
-            style={{
-              height: 32,
-              padding: "0 12px",
-              borderRadius: 8,
-              background: active
-                ? "oklch(0.30 0.10 155 / 0.45)"
-                : "oklch(0.215 0 0)",
-              border: active
-                ? `1px solid ${EMERALD}`
-                : "1px solid rgba(255,255,255,0.12)",
-              color: active ? EMERALD_BRIGHT : "oklch(0.92 0 0)",
-              fontSize: 12,
-              fontWeight: 500,
-            }}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
     </div>
   );
 }

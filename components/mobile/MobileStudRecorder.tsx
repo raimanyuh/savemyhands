@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, FileText, RotateCcw, Settings } from "lucide-react";
@@ -82,10 +83,10 @@ function MobileStudDeal({ recorder }: { recorder: StudRecorderController }) {
   </>;
 }
 
-export default function MobileStudRecorder({ recorder, onSwitchGame }: { recorder: StudRecorderController; onSwitchGame: () => void }) {
+export default function MobileStudRecorder({ recorder, gameSelector, initialSetupOpen = false }: { recorder: StudRecorderController; gameSelector: ReactNode; initialSetupOpen?: boolean }) {
   const router = useRouter();
   const confirm = useConfirm();
-  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(initialSetupOpen);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
   const [target, setTarget] = useState<{ seat: number; index: number } | null>(null);
@@ -155,6 +156,7 @@ export default function MobileStudRecorder({ recorder, onSwitchGame }: { recorde
     }} />
     <BottomSheet open={setupOpen && setup} onOpenChange={setSetupOpen} title="Stud setup" cancelLabel="Done">
       <div className="p-4 flex flex-col gap-4">
+        {gameSelector}
         <div className="grid grid-cols-2 gap-3">
           <label className="text-xs text-zinc-400">Players<select aria-label="Players" className={selectClass} value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
           <label className="text-xs text-zinc-400">Hero seat<select aria-label="Hero seat" className={selectClass} value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{state.players.map((player) => <option key={player.seat} value={player.seat}>S{player.seat + 1}</option>)}</select></label>
@@ -169,7 +171,6 @@ export default function MobileStudRecorder({ recorder, onSwitchGame }: { recorde
         {state.variant === "STUD_HILO_8" && <p className="text-xs text-emerald-200">High and low split the pot. Low needs five different ranks, eight or lower; aces are low and straights/flushes do not count against low. Without a qualifying low, high wins the whole pot. Lowest door card brings in; highest exposed hand acts first afterward.</p>}
         <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllStudStacks(current, stack))} />
         {state.players.map((player) => <div key={player.seat} className="grid grid-cols-[28px_1fr_84px] items-center gap-2"><span className="text-xs text-zinc-400">S{player.seat + 1}</span><Input aria-label={`S${player.seat + 1} name`} className="h-11" value={player.name} onChange={(event) => apply((value) => updateStudPlayer(value, player.seat, { name: event.target.value }))} /><NumericInput aria-label={`S${player.seat + 1} stack`} className="h-11" value={player.stack} min={.01} step="any" onCommit={(stack) => apply((value) => updateStudPlayer(value, player.seat, { stack }))} /></div>)}
-        <Button variant="outline" className="h-11" onClick={onSwitchGame}>Hold’em / Omaha</Button>
       </div>
     </BottomSheet>
     <BottomSheet open={detailsOpen} onOpenChange={setDetailsOpen} title="Hand details" cancelLabel="Done"><div className="p-4 flex flex-col gap-4">

@@ -1,10 +1,12 @@
 "use client";
 
+import GameSelector from "./GameSelector";
+import { isCommunityGame, type RecorderGame, type RecorderGameOption } from "./recorder-games";
+
 import {
   useCallback,
   useEffect,
   useMemo,
-  useReducer,
   useRef,
   useState,
   useTransition,
@@ -51,7 +53,6 @@ import {
   deriveStreet,
   formatAction,
   holeCardCount,
-  initialStateFromDefaults,
   isPotLimit,
   reducer,
   readSetupDefaults,
@@ -59,7 +60,7 @@ import {
   totalPotFinal,
   writeSetupDefaults,
 } from "./engine";
-import type { ActionType, GameType, Player, RecorderState } from "./engine";
+import type { ActionType, Player, RecorderState } from "./engine";
 import {
   awardPots,
   awardPotsMultiBoard,
@@ -1019,22 +1020,14 @@ function SetupPopover({
   state,
   dispatch,
   onClose,
-  onSelectSingleDraw,
-  onSelectStud,
-  onSelectRazz,
-  onSelectStudHilo,
-  onSelectBadugi,
-  onSelectDrawmaha,
+  gameOptions,
+  onSelectGame,
 }: {
   state: RecorderState;
   dispatch: React.Dispatch<Parameters<typeof reducer>[1]>;
   onClose: () => void;
-  onSelectSingleDraw?: (state: RecorderState) => void;
-  onSelectStud?: (state: RecorderState) => void;
-  onSelectRazz?: (state: RecorderState) => void;
-  onSelectStudHilo?: (state: RecorderState) => void;
-  onSelectBadugi?: (state: RecorderState) => void;
-  onSelectDrawmaha?: (state: RecorderState) => void;
+  gameOptions?: readonly RecorderGameOption[];
+  onSelectGame?: (game: RecorderGame, state: RecorderState) => void;
 }) {
   const { playerCount, sb, bb, straddleOn, straddleAmt, bombPotOn, bombPotAmt, doubleBoardOn, gameType, heroPosition } = state;
   const canStraddle = playerCount >= 4 && !bombPotOn;
@@ -1135,69 +1128,7 @@ function SetupPopover({
         </button>
       </div>
 
-      {/* Game — Hold'em vs Pot-Limit Omaha. Switching mid-setup
-          resizes hero's hole-card slots; the table refreshes so the user
-          can immediately enter the right number of cards. */}
-      <div className="flex items-center gap-3.5">
-        <span className="w-[88px] text-[11px] font-medium text-zinc-300">
-          Game
-        </span>
-        <div className="flex items-center gap-1.5">
-          {(
-            [
-              { value: "NLHE" as GameType, label: "Hold'em" },
-              { value: "PLO4" as GameType, label: "PLO4" },
-              { value: "PLO5" as GameType, label: "PLO5" },
-            ]
-          ).map((opt) => {
-            const active = gameType === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() =>
-                  dispatch({ type: "setGameType", gameType: opt.value })
-                }
-                className="h-7 px-2.5 rounded-md text-[11.5px] font-medium cursor-pointer transition-colors"
-                style={
-                  active
-                    ? {
-                        background: "oklch(0.696 0.205 155 / 0.18)",
-                        border: "1px solid oklch(0.696 0.205 155 / 0.5)",
-                        color: "oklch(0.85 0.184 155)",
-                      }
-                    : {
-                        background: "oklch(1 0 0 / 0.04)",
-                        border: "1px solid oklch(1 0 0 / 0.10)",
-                        color: "#e4e4e7",
-                      }
-                }
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {onSelectSingleDraw && <button type="button" onClick={() => onSelectSingleDraw(state)}
-        className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">
-        2–7 Single / Triple Draw <ChevronRight size={12} className="inline ml-1" />
-      </button>}
-      {onSelectDrawmaha && <button type="button" onClick={() => onSelectDrawmaha(state)} className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">5-Card Drawmaha Hi <ChevronRight size={12} className="inline ml-1" /></button>}
-      {onSelectBadugi && <button type="button" onClick={() => onSelectBadugi(state)} className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">Badugi <ChevronRight size={12} className="inline ml-1" /></button>}
-      {onSelectStud && <button type="button" onClick={() => onSelectStud(state)}
-        className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">
-        Seven-Card Stud High <ChevronRight size={12} className="inline ml-1" />
-      </button>}
-      {onSelectRazz && <button type="button" onClick={() => onSelectRazz(state)}
-        className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">
-        Razz <ChevronRight size={12} className="inline ml-1" />
-      </button>}
-      {onSelectStudHilo && <button type="button" onClick={() => onSelectStudHilo(state)}
-        className="ml-[102px] text-left text-[11.5px] text-emerald-300 hover:text-emerald-200 cursor-pointer">
-        Stud Hi/Lo 8 <ChevronRight size={12} className="inline ml-1" />
-      </button>}
+      <GameSelector value={gameType} options={gameOptions} onChange={(game) => isCommunityGame(game) ? dispatch({ type: "setGameType", gameType: game }) : onSelectGame?.(game, state)} />
 
       {/* Players */}
       <div className="flex items-center gap-3.5">
@@ -1538,12 +1469,8 @@ function MetaStrip({
   setPopoverOpen,
   logOpen,
   setLogOpen,
-  onSelectSingleDraw,
-  onSelectStud,
-  onSelectRazz,
-  onSelectStudHilo,
-  onSelectBadugi,
-  onSelectDrawmaha,
+  gameOptions,
+  onSelectGame,
 }: {
   state: RecorderState;
   derived: ReturnType<typeof deriveStreet>;
@@ -1556,12 +1483,8 @@ function MetaStrip({
   // Lifted to the parent so the log popover can use the parent's data.
   logOpen: boolean;
   setLogOpen: (v: boolean) => void;
-  onSelectSingleDraw?: (state: RecorderState) => void;
-  onSelectStud?: (state: RecorderState) => void;
-  onSelectRazz?: (state: RecorderState) => void;
-  onSelectStudHilo?: (state: RecorderState) => void;
-  onSelectBadugi?: (state: RecorderState) => void;
-  onSelectDrawmaha?: (state: RecorderState) => void;
+  gameOptions?: readonly RecorderGameOption[];
+  onSelectGame?: (game: RecorderGame, state: RecorderState) => void;
 }) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const logWrapperRef = useRef<HTMLDivElement | null>(null);
@@ -1616,7 +1539,7 @@ function MetaStrip({
     if (state.phase === "setup") {
       return heroOk
         ? "Click Start hand when you're ready."
-        : "Pick your two hole cards to start.";
+        : "Pick your hole cards to start.";
     }
     if (state.phase === "showdown" || state.phase === "done") {
       return "Reveal opponent hands and confirm the result.";
@@ -1749,11 +1672,7 @@ function MetaStrip({
                   state={state}
                   dispatch={dispatch}
                   onClose={() => setPopoverOpen(false)}
-                  onSelectSingleDraw={onSelectSingleDraw}
-                  onSelectStud={onSelectStud}
-                  onSelectRazz={onSelectRazz}
-                  onSelectStudHilo={onSelectStudHilo}
-                  onSelectBadugi={onSelectBadugi} onSelectDrawmaha={onSelectDrawmaha}
+                  gameOptions={gameOptions} onSelectGame={onSelectGame}
                 />
               )}
             </>
@@ -2036,33 +1955,28 @@ function ActionLog({
   );
 }
 
-export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStud, onSelectRazz, onSelectStudHilo, onSelectBadugi, onSelectDrawmaha }: {
-  initialSetup?: RecorderState;
-  onSelectSingleDraw?: (state: RecorderState) => void;
-  onSelectStud?: (state: RecorderState) => void;
-  onSelectRazz?: (state: RecorderState) => void;
-  onSelectStudHilo?: (state: RecorderState) => void;
-  onSelectBadugi?: (state: RecorderState) => void;
-  onSelectDrawmaha?: (state: RecorderState) => void;
-} = {}) {
+export default function Recorder({ state, dispatch, gameOptions, onSelectGame, initialSetupOpen = false }: {
+  state: RecorderState;
+  dispatch: React.Dispatch<Parameters<typeof reducer>[1]>;
+  initialSetupOpen?: boolean;
+  gameOptions?: readonly RecorderGameOption[];
+  onSelectGame?: (game: RecorderGame, state: RecorderState) => void;
+}) {
   const router = useRouter();
   const confirm = useConfirm();
   const toast = useToast();
-  const [state, dispatch] = useReducer(reducer, initialSetup, (setup) =>
-    setup ?? initialStateFromDefaults(),
-  );
   const startHand = useCallback(() => {
     const error = state.bombPotOn ? null : blindSetupError(state.sb, state.bb);
     if (error) { toast.error(error); return; }
     dispatch({ type: "startPlay" });
-  }, [state.bombPotOn, state.sb, state.bb, toast]);
+  }, [state.bombPotOn, state.sb, state.bb, toast, dispatch]);
   // Tracks the in-flight save so the button can disable itself while the
   // server action runs.
   const [savePending, startSave] = useTransition();
   const derived = useMemo(() => deriveStreet(state), [state]);
   // Stakes & seats popover open state — lifted here so the table can dim
   // (per the handoff) while the popover is in front of it.
-  const [setupPopoverOpen, setSetupPopoverOpen] = useState(false);
+  const [setupPopoverOpen, setSetupPopoverOpen] = useState(initialSetupOpen);
   // Wide+landscape viewports get the side-by-side layout (felt left,
   // action panel + notes stacked right). Anything narrower or portrait
   // falls back to the stacked layout (felt on top, action bar below).
@@ -2343,7 +2257,7 @@ export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStu
     if (state.phase === "preflop" && flopFilled) dispatch({ type: "advanceStreet" });
     else if (state.phase === "flop" && turnFilled) dispatch({ type: "advanceStreet" });
     else if (state.phase === "turn" && riverFilled) dispatch({ type: "advanceStreet" });
-  }, [flopFilled, turnFilled, riverFilled, derived?.streetClosed, derived, state.phase]);
+  }, [flopFilled, turnFilled, riverFilled, derived?.streetClosed, derived, state.phase, dispatch]);
 
   // Hand-over → showdown
   useEffect(() => {
@@ -2352,7 +2266,7 @@ export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStu
       const t = setTimeout(() => dispatch({ type: "goShowdown" }), 250);
       return () => clearTimeout(t);
     }
-  }, [derived?.handOver, derived]);
+  }, [derived?.handOver, derived, dispatch]);
 
   const dealCTA = (() => {
     if (!derived || !derived.streetClosed) return null;
@@ -2482,11 +2396,7 @@ export default function Recorder({ initialSetup, onSelectSingleDraw, onSelectStu
           setPopoverOpen={setSetupPopoverOpen}
           logOpen={logOpen}
           setLogOpen={setLogOpen}
-          onSelectSingleDraw={onSelectSingleDraw}
-          onSelectStud={onSelectStud}
-          onSelectRazz={onSelectRazz}
-          onSelectStudHilo={onSelectStudHilo}
-          onSelectBadugi={onSelectBadugi} onSelectDrawmaha={onSelectDrawmaha}
+          gameOptions={gameOptions} onSelectGame={onSelectGame}
         />
 
         {/* Layout container — wraps the felt and the action+notes region.

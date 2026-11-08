@@ -1,5 +1,8 @@
 "use client";
 
+import GameSelector from "./GameSelector";
+import { setupFromNative, type RecorderGameNavigation } from "./recorder-games";
+
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, FileText, RotateCcw, Settings } from "lucide-react";
@@ -64,7 +67,7 @@ function CardsEditor({ initial, used, title, mobile, confirmLabel, onConfirm, on
   </div>;
 }
 
-export default function DrawmahaRecorder({ initialDraft, onSwitchGame }: { initialDraft: DrawmahaDraft; onSwitchGame: () => void }) {
+export default function DrawmahaRecorder({ initialDraft, gameOptions, onSelectGame, initialSetupOpen = false }: { initialDraft: DrawmahaDraft } & RecorderGameNavigation) {
   const { isMobile } = useIsMobile();
   const side = useIsSideLayout();
   const router = useRouter(), toast = useToast(), confirm = useConfirm();
@@ -73,7 +76,7 @@ export default function DrawmahaRecorder({ initialDraft, onSwitchGame }: { initi
   const [venue, setVenue] = useState(initialDraft.venue), [date, setDate] = useState(initialDraft.date);
   const [selected, setSelected] = useState<number[]>([]), [editingSeat, setEditingSeat] = useState<number | null>(null);
   const [heroSlot, setHeroSlot] = useState<number | null>(null), [reshuffle, setReshuffle] = useState(false);
-  const [setupOpen, setSetupOpen] = useState(false), [detailsOpen, setDetailsOpen] = useState(false), [logOpen, setLogOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(initialSetupOpen), [detailsOpen, setDetailsOpen] = useState(false), [logOpen, setLogOpen] = useState(false);
   const [saving, startSave] = useTransition();
   const setup = state.phase === "setup", finished = state.phase === "showdown" || state.phase === "done";
   const betting = deriveDrawmahaBetting(state), drawSeat = drawmahaNextSeat(state);
@@ -121,6 +124,7 @@ export default function DrawmahaRecorder({ initialDraft, onSwitchGame }: { initi
     else if ("seat" in event) delete labels[event.seat];
   }
   const setupBody = <div className="flex flex-col gap-4">
+    <GameSelector value="DRAWMAHA_HIGH" options={gameOptions} onChange={(game) => onSelectGame?.(game, setupFromNative(state, { name, notes, venue, date }))} />
     <p className="text-xs text-emerald-200">Fixed-limit Drawmaha Hi · five hole cards · one draw after flop betting.</p>
     <p className="text-xs text-zinc-400">Half the pot: Omaha high, using exactly two final hole cards and three board cards. Half: five-card high, using your entire final hand.</p>
     <div className="grid grid-cols-2 gap-3">
@@ -132,7 +136,6 @@ export default function DrawmahaRecorder({ initialDraft, onSwitchGame }: { initi
     <p className="text-xs text-zinc-400">${money(state.bb)} bets preflop/flop · ${money(state.bb * 2)} turn/river.</p>
     <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllDrawmahaStacks(current, stack))} />
     {state.players.map((player) => <div key={player.seat} className="grid grid-cols-[42px_1fr_80px] gap-2 items-center"><span className="text-xs text-zinc-400">{positions[player.seat]}</span><Input aria-label={`${positions[player.seat]} name`} value={player.name} onChange={(event) => changeSetup({ players: state.players.map((other) => other.seat === player.seat ? { ...other, name: event.target.value } : other) })} /><NumericInput aria-label={`${positions[player.seat]} stack`} value={player.stack} min={0.01} step="any" onCommit={(stack) => changeSetup({ players: state.players.map((other) => other.seat === player.seat ? { ...other, stack } : other) })} /></div>)}
-    <Button variant="outline" className="h-11" onClick={onSwitchGame}>Hold’em / Omaha</Button>
   </div>;
   const details = <div className="flex flex-col gap-3">
     <label className="text-xs text-zinc-400">Name<Input aria-label="Hand name" value={name} disabled={saving} onChange={(event) => setName(event.target.value)} /></label>

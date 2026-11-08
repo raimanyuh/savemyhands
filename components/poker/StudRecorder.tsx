@@ -1,7 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
+import GameSelector from "./GameSelector";
+import { isStudGame, setupFromNative, type RecorderGameNavigation } from "./recorder-games";
+
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronRight, RotateCcw, Save, Settings, X } from "lucide-react";
+import { ChevronRight, RotateCcw, Save, Settings, X } from "lucide-react";
 import { Header, Shell } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { fixedLimitWagerLabel, fixedLimitAllInHint } from "./fixed-limit-ui";
@@ -89,19 +93,23 @@ function StudDealPanel({ recorder }: { recorder: StudRecorderController }) {
 }
 
 /** Keep the controller mounted when switching between phone and desktop. */
-export default function StudRecorder({ initialDraft, onSwitchGame, onSaveAction, onSavedAction }: {
-  initialDraft: StudDraft; onSwitchGame: () => void;
-} & StudSaveOptions) {
+export default function StudRecorder({ initialDraft, onSaveAction, onSavedAction, gameOptions, onSelectGame, initialSetupOpen = false }: {
+  initialDraft: StudDraft;
+} & StudSaveOptions & RecorderGameNavigation) {
   const recorder = useStudRecorder(initialDraft, { onSaveAction, onSavedAction });
   const { isMobile } = useIsMobile();
-  if (isMobile) return <MobileStudRecorder recorder={recorder} onSwitchGame={onSwitchGame} />;
-  return <DesktopStudRecorder recorder={recorder} onSwitchGame={onSwitchGame} />;
+  const gameSelector = <GameSelector value={recorder.state.variant} options={gameOptions} onChange={(game) => {
+    if (isStudGame(game)) recorder.apply((state) => changeStudSetup(state, { variant: game }));
+    else onSelectGame?.(game, setupFromNative(recorder.state, recorder));
+  }} />;
+  if (isMobile) return <MobileStudRecorder recorder={recorder} gameSelector={gameSelector} initialSetupOpen={initialSetupOpen} />;
+  return <DesktopStudRecorder recorder={recorder} gameSelector={gameSelector} initialSetupOpen={initialSetupOpen} />;
 }
 
-export function DesktopStudRecorder({ recorder, onSwitchGame }: { recorder: StudRecorderController; onSwitchGame: () => void }) {
+export function DesktopStudRecorder({ recorder, gameSelector, initialSetupOpen = false }: { recorder: StudRecorderController; gameSelector: ReactNode; initialSetupOpen?: boolean }) {
   const confirm = useConfirm();
   const side = useIsSideLayout();
-  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(initialSetupOpen);
   const [logOpen, setLogOpen] = useState(false);
   const [setupSeat, setSetupSeat] = useState(recorder.state.heroSeat);
   const { state, name, setName, notes, setNotes, venue, setVenue, date, setDate, setup, finished, saving,
@@ -132,6 +140,7 @@ export function DesktopStudRecorder({ recorder, onSwitchGame }: { recorder: Stud
         {setupOpen && setup && <><button className="fixed inset-0 z-0 cursor-default" aria-label="Dismiss setup" onClick={() => setSetupOpen(false)} />
           <div role="dialog" aria-label="Stud setup" className="absolute z-10 left-0 top-full mt-2 w-[440px] max-w-[90vw] max-h-[75vh] overflow-y-auto p-4 rounded-xl border border-white/15 bg-zinc-950 shadow-2xl flex flex-col gap-4">
             <div className="flex items-center justify-between"><span className="font-medium">Stakes &amp; seats</span><Button variant="ghost" size="icon-sm" aria-label="Close setup" onClick={() => setSetupOpen(false)}><X size={16} /></Button></div>
+            {gameSelector}
             <div className="grid grid-cols-2 gap-3">
               <label className="text-xs text-zinc-400">Players<select aria-label="Players" className={selectClass} value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
               <label className="text-xs text-zinc-400">Hero seat<select aria-label="Hero seat" className={selectClass} value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{state.players.map((player) => <option key={player.seat} value={player.seat}>S{player.seat + 1}</option>)}</select></label>
@@ -146,7 +155,6 @@ export function DesktopStudRecorder({ recorder, onSwitchGame }: { recorder: Stud
             {state.variant === "STUD_HILO_8" && <p className="text-xs text-emerald-200">High and low split the pot. Low needs five different ranks, eight or lower; aces are low and straights/flushes do not count against low. Without a qualifying low, high wins the whole pot. Lowest door card brings in; highest exposed hand acts first afterward.</p>}
             <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllStudStacks(current, stack))} />
             <p className="text-xs text-zinc-500">Click each seat’s name or stack on the table to edit it.</p>
-            <Button variant="outline" onClick={onSwitchGame}><ArrowLeft size={14} /> Hold’em / Omaha</Button>
           </div></>}
       </div>
       <div className={`flex items-start gap-6 ${side ? "flex-row" : "flex-col"}`}>

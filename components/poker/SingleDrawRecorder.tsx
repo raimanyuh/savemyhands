@@ -1,7 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
+import GameSelector from "./GameSelector";
+import { isDrawGame, setupFromNative, type RecorderGameNavigation } from "./recorder-games";
+
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronRight, RotateCcw, Save, Settings, X } from "lucide-react";
+import { ChevronRight, RotateCcw, Save, Settings, X } from "lucide-react";
 import { Header, Shell } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
 import { fixedLimitWagerLabel, fixedLimitAllInHint } from "./fixed-limit-ui";
@@ -116,21 +120,25 @@ function ShowHandEditor({ state, seat, onShow, onCancel }: { state: SingleDrawSt
   </div>;
 }
 
-export default function SingleDrawRecorder({ initialDraft, onSwitchGame, onSaveAction, onSavedAction, enableBadugi = false }: {
-  initialDraft: SingleDrawDraft; onSwitchGame: () => void; enableBadugi?: boolean;
-} & SingleDrawSaveOptions) {
+export default function SingleDrawRecorder({ initialDraft, onSaveAction, onSavedAction, gameOptions, onSelectGame, initialSetupOpen = false }: {
+  initialDraft: SingleDrawDraft;
+} & SingleDrawSaveOptions & RecorderGameNavigation) {
   const recorder = useSingleDrawRecorder(initialDraft, { onSaveAction, onSavedAction });
   const { isMobile } = useIsMobile();
-  return isMobile ? <MobileSingleDrawRecorder recorder={recorder} onSwitchGame={onSwitchGame} enableBadugi={enableBadugi} />
-    : <DesktopSingleDrawRecorder recorder={recorder} onSwitchGame={onSwitchGame} enableBadugi={enableBadugi} />;
+  const gameSelector = <GameSelector value={recorder.state.variant} options={gameOptions} onChange={(game) => {
+    if (isDrawGame(game)) recorder.apply((state) => changeSingleDrawSetup(state, { variant: game }));
+    else onSelectGame?.(game, setupFromNative(recorder.state, recorder));
+  }} />;
+  return isMobile ? <MobileSingleDrawRecorder recorder={recorder} gameSelector={gameSelector} initialSetupOpen={initialSetupOpen} />
+    : <DesktopSingleDrawRecorder recorder={recorder} gameSelector={gameSelector} initialSetupOpen={initialSetupOpen} />;
 }
 
-function DesktopSingleDrawRecorder({ recorder, onSwitchGame, enableBadugi }: {
-  recorder: ReturnType<typeof useSingleDrawRecorder>; onSwitchGame: () => void; enableBadugi: boolean;
+function DesktopSingleDrawRecorder({ recorder, gameSelector, initialSetupOpen = false }: {
+  recorder: ReturnType<typeof useSingleDrawRecorder>; gameSelector: ReactNode; initialSetupOpen?: boolean;
 }) {
   const confirm = useConfirm();
   const side = useIsSideLayout();
-  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(initialSetupOpen);
   const [logOpen, setLogOpen] = useState(false);
   const {
     state, name, setName, notes, setNotes, venue, setVenue, date, setDate, selected, setSelected,
@@ -164,7 +172,8 @@ function DesktopSingleDrawRecorder({ recorder, onSwitchGame, enableBadugi }: {
         {setupOpen && setup && <><button type="button" className="fixed inset-0 z-0 cursor-default" aria-label="Dismiss setup" onClick={() => setSetupOpen(false)} />
           <div className="absolute z-10 left-0 top-full mt-2 w-[420px] max-w-[90vw] max-h-[75vh] overflow-y-auto p-4 rounded-xl border border-white/15 bg-zinc-950 shadow-2xl flex flex-col gap-4" role="dialog" aria-label="Draw setup">
           <div className="flex items-center justify-between"><span className="font-medium">Stakes &amp; seats</span><Button variant="ghost" size="icon-sm" aria-label="Close setup" onClick={() => setSetupOpen(false)}><X size={16} /></Button></div>
-          <DrawFormatSettings enableBadugi={enableBadugi} state={state} onChange={changeSetup} />
+          {gameSelector}
+          <DrawFormatSettings state={state} />
           <div className="grid grid-cols-2 gap-3">
             <label className="text-xs text-zinc-400">Players<select aria-label="Players" className="mt-1 h-9 w-full rounded-md border border-white/15 bg-zinc-900 px-2 text-zinc-100" value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
             <label className="text-xs text-zinc-400">Hero position<select aria-label="Hero position" className="mt-1 h-9 w-full rounded-md border border-white/15 bg-zinc-900 px-2 text-zinc-100" value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{positions.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
@@ -173,7 +182,6 @@ function DesktopSingleDrawRecorder({ recorder, onSwitchGame, enableBadugi }: {
           </div>
           <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllSingleDrawStacks(current, stack))} />
           <p className="text-xs text-zinc-500">Click each seat’s name or stack on the table to edit it.</p>
-          <Button variant="outline" onClick={onSwitchGame}><ArrowLeft size={14} /> Hold’em / Omaha</Button>
         </div></>}
       </div>
       <div className={`flex gap-6 items-start ${side ? "flex-row" : "flex-col"}`}>

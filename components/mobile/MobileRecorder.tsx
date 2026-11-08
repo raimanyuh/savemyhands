@@ -1,5 +1,7 @@
 "use client";
 
+import type { RecorderGame, RecorderGameOption } from "@/components/poker/recorder-games";
+
 // Mobile recorder — sibling of components/poker/Recorder.tsx for
 // viewports below 640px. Reuses the same reducer, derivations, and
 // save pipeline; only the UI is parallel.
@@ -14,7 +16,6 @@
 import {
   useEffect,
   useMemo,
-  useReducer,
   useRef,
   useState,
   useTransition,
@@ -31,7 +32,6 @@ import {
   computeSidePots,
   deriveStreet,
   holeCardCount,
-  initialStateFromDefaults,
   reducer,
 } from "@/components/poker/engine";
 import type { Player, RecorderState } from "@/components/poker/engine";
@@ -51,24 +51,17 @@ const EMERALD = "oklch(0.696 0.205 155)";
 const EMERALD_BRIGHT = "oklch(0.745 0.198 155)";
 const BG = "oklch(0.145 0 0)";
 
-export default function MobileRecorder({ initialSetup, onSelectSingleDraw, onSelectStud, onSelectRazz, onSelectStudHilo, onSelectBadugi, onSelectDrawmaha }: {
-  initialSetup?: RecorderState; onSelectSingleDraw?: (state: RecorderState) => void;
-  onSelectStud?: (state: RecorderState) => void;
-  onSelectRazz?: (state: RecorderState) => void;
-  onSelectStudHilo?: (state: RecorderState) => void;
-  onSelectBadugi?: (state: RecorderState) => void;
-  onSelectDrawmaha?: (state: RecorderState) => void;
+export default function MobileRecorder({ state, dispatch, gameOptions, onSelectGame, initialSetupOpen = false }: {
+  state: RecorderState;
+  dispatch: React.Dispatch<Parameters<typeof reducer>[1]>;
+  initialSetupOpen?: boolean; gameOptions?: readonly RecorderGameOption[];
+  onSelectGame?: (game: RecorderGame, state: RecorderState) => void;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
   const toast = useToast();
-  const [state, dispatch] = useReducer(
-    reducer,
-    undefined,
-    () => initialSetup ?? initialStateFromDefaults(),
-  );
   const [savePending, startSave] = useTransition();
-  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(initialSetupOpen);
   const [renameOpen, setRenameOpen] = useState(false);
   // Picker target — null when closed. Carries enough info for the pick
   // handler to dispatch the right reducer event and to advance to the
@@ -120,6 +113,7 @@ export default function MobileRecorder({ initialSetup, onSelectSingleDraw, onSel
     derived?.streetClosed,
     derived,
     state.phase,
+    dispatch,
   ]);
 
   // Hand-over → showdown after a short pause so the last action's bubble
@@ -130,7 +124,7 @@ export default function MobileRecorder({ initialSetup, onSelectSingleDraw, onSel
       const t = setTimeout(() => dispatch({ type: "goShowdown" }), 250);
       return () => clearTimeout(t);
     }
-  }, [derived?.handOver, derived]);
+  }, [derived?.handOver, derived, dispatch]);
 
   // River close → showdown. Without this the recorder would freeze on
   // the river phase after betting closes with multiple players still in
@@ -142,7 +136,7 @@ export default function MobileRecorder({ initialSetup, onSelectSingleDraw, onSel
     if (state.phase === "river" && riverFilled) {
       dispatch({ type: "goShowdown" });
     }
-  }, [derived?.streetClosed, derived, state.phase, riverFilled]);
+  }, [derived?.streetClosed, derived, state.phase, riverFilled, dispatch]);
 
   // Auto-open the card picker on the next-to-deal board slot when a
   // betting round closes. Mirrors the desktop picker's
@@ -995,12 +989,7 @@ export default function MobileRecorder({ initialSetup, onSelectSingleDraw, onSel
         onClose={() => setSetupOpen(false)}
         state={state}
         dispatch={dispatch}
-        onSelectSingleDraw={onSelectSingleDraw ? () => onSelectSingleDraw(state) : undefined}
-        onSelectStud={onSelectStud ? () => onSelectStud(state) : undefined}
-        onSelectRazz={onSelectRazz ? () => onSelectRazz(state) : undefined}
-        onSelectStudHilo={onSelectStudHilo ? () => onSelectStudHilo(state) : undefined}
-        onSelectBadugi={onSelectBadugi ? () => onSelectBadugi(state) : undefined}
-        onSelectDrawmaha={onSelectDrawmaha ? () => onSelectDrawmaha(state) : undefined}
+        gameOptions={gameOptions} onSelectGame={(game) => onSelectGame?.(game, state)}
       />
 
       {/* Rename sheet — opens from header title tap. Editable any

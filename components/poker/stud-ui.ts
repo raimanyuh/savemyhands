@@ -8,6 +8,7 @@ import type { StudReplayCard } from "./stud-replay";
 
 export type StudDraft = { state: StudState; name: string; date: string; venue: string; notes: string };
 export type StudSetupPatch = {
+  variant?: StudEngineVariant;
   playerCount?: number; heroSeat?: number; dealerSeat?: number;
   ante?: number; bringIn?: number; smallBet?: number; limitRules?: StudLimitRules;
 };
@@ -34,11 +35,12 @@ export function changeStudSetup(state: StudState, patch: StudSetupPatch): StudSt
   if (state.phase !== "setup") throw new Error("Setup is locked during play");
   const playerCount = patch.playerCount ?? state.playerCount;
   const heroSeat = Math.min(patch.heroSeat ?? state.heroSeat, playerCount - 1);
-  let next = initialStudState({ variant: state.variant, playerCount, heroSeat, dealerSeat: Math.min(patch.dealerSeat ?? state.dealerSeat, playerCount - 1),
+  const variant = patch.variant ?? state.variant;
+  let next = initialStudState({ variant, playerCount, heroSeat, dealerSeat: Math.min(patch.dealerSeat ?? state.dealerSeat, playerCount - 1),
     ante: patch.ante ?? state.ante, bringIn: patch.bringIn ?? state.bringIn, smallBet: patch.smallBet ?? state.smallBet,
-    limitRules: patch.limitRules ?? state.limitRules,
+    limitRules: patch.limitRules ?? (variant === state.variant ? state.limitRules : { ...state.limitRules, fourthStreetBigBet: variant === "STUD_HIGH" }),
   });
-  if (next.playerCount === state.playerCount && next.heroSeat === state.heroSeat && next.dealerSeat === state.dealerSeat &&
+  if (next.variant === state.variant && next.playerCount === state.playerCount && next.heroSeat === state.heroSeat && next.dealerSeat === state.dealerSeat &&
       next.ante === state.ante && next.bringIn === state.bringIn && next.smallBet === state.smallBet &&
       next.limitRules.fourthStreetBigBet === state.limitRules.fourthStreetBigBet) return state;
   for (let seat = 0; seat < playerCount; seat++) {

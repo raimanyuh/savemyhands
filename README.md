@@ -35,6 +35,20 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Choosing a game
+
+Every recorder setup uses the same Game dropdown on desktop and phone.
+Choices are grouped into Community cards, Draw, Board + draw and Stud;
+Single Draw and Triple Draw are separate entries. Release flags still
+control which games appear.
+
+Switch directly between games before starting a hand. Current player names,
+stacks and hand details carry over, subject to the target game's seat limit.
+Cross-family switches clear cards and unsupported table options. Stud stakes
+map to a small blind of half the small bet and a big blind equal to the small
+bet when switching to a blind game. The community recorder also retains the
+current hand when crossing the phone/desktop breakpoint.
+
 ## Replay navigation
 
 Replay navigation shows the complete starting deal in one step. Stud High,

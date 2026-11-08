@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, FileText, RotateCcw, Settings } from "lucide-react";
@@ -104,12 +105,12 @@ function HeroExchange({ recorder }: { recorder: SingleDrawRecorderController }) 
     </>;
 }
 
-export default function MobileSingleDrawRecorder({ recorder, onSwitchGame, enableBadugi = false }: {
-  recorder: SingleDrawRecorderController; onSwitchGame: () => void; enableBadugi?: boolean;
+export default function MobileSingleDrawRecorder({ recorder, gameSelector, initialSetupOpen = false }: {
+  recorder: SingleDrawRecorderController; gameSelector: ReactNode; initialSetupOpen?: boolean;
 }) {
   const router = useRouter();
   const confirm = useConfirm();
-  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(initialSetupOpen);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [heroSlot, setHeroSlot] = useState<number | null>(null);
   const [logOpen, setLogOpen] = useState(false);
@@ -176,7 +177,8 @@ export default function MobileSingleDrawRecorder({ recorder, onSwitchGame, enabl
     }} />
     <BottomSheet open={setupOpen && setup} onOpenChange={setSetupOpen} title="Draw setup" cancelLabel="Done">
       <div className="p-4 flex flex-col gap-4">
-        <DrawFormatSettings enableBadugi={enableBadugi} state={state} onChange={changeSetup} />
+        {gameSelector}
+        <DrawFormatSettings state={state} />
         <div className="grid grid-cols-2 gap-3">
           <label className="text-xs text-zinc-400">Players<select aria-label="Players" className="mt-1 h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-2" value={state.playerCount} onChange={(event) => changeSetup({ playerCount: Number(event.target.value) })}>{[2,3,4,5,6,7,8].map((count) => <option key={count}>{count}</option>)}</select></label>
           <label className="text-xs text-zinc-400">Hero position<select aria-label="Hero position" className="mt-1 h-11 w-full rounded-md border border-white/15 bg-zinc-900 px-2" value={state.heroSeat} onChange={(event) => changeSetup({ heroSeat: Number(event.target.value) })}>{positions.map((position, index) => <option key={position} value={index}>{position}</option>)}</select></label>
@@ -185,7 +187,6 @@ export default function MobileSingleDrawRecorder({ recorder, onSwitchGame, enabl
         </div>
         <StartingStacks value={state.players[state.heroSeat].stack} onApply={(stack) => apply((current) => setAllSingleDrawStacks(current, stack))} />
         {state.players.map((player) => <div key={player.seat} className="grid grid-cols-[48px_1fr_84px] items-center gap-2"><span className="text-xs text-zinc-400">{positions[player.seat]}</span><Input aria-label={`${positions[player.seat]} name`} className="h-11" value={player.name} onChange={(event) => apply((current) => updateSingleDrawPlayer(current, player.seat, { name: event.target.value }))} /><NumericInput aria-label={`${positions[player.seat]} stack`} className="h-11" value={player.stack} min={0.01} step="any" onCommit={(stack) => apply((current) => updateSingleDrawPlayer(current, player.seat, { stack }))} /></div>)}
-        <Button variant="outline" className="h-12" onClick={onSwitchGame}>Hold’em / Omaha</Button>
       </div>
     </BottomSheet>
     <BottomSheet open={detailsOpen} onOpenChange={setDetailsOpen} title="Hand details" cancelLabel="Done">
