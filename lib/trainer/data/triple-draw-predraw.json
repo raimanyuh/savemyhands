@@ -1,0 +1,5740 @@
+{
+  "schemaVersion": 1,
+  "game": "limit_2_7_triple_draw",
+  "street": "predraw",
+  "positionOrder": [
+    "UTG",
+    "HJ",
+    "CO",
+    "BTN",
+    "SB",
+    "BB"
+  ],
+  "legalActionsBySpot": {
+    "unopened": [
+      "fold",
+      "raise"
+    ],
+    "facing_rfi": [
+      "fold",
+      "call",
+      "three_bet"
+    ],
+    "facing_sb_limp": [
+      "check",
+      "raise"
+    ]
+  },
+  "legalActionOverrides": [
+    {
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "actions": [
+        "fold",
+        "limp",
+        "raise"
+      ]
+    }
+  ],
+  "sources": {
+    "opening": {
+      "filename": "Triple Draw Opening Ranges.pdf",
+      "sha256": "12de70ef8c6ab3f44f52f9cdc5b128441f8370d267ea1be24cc6259f698e3941"
+    },
+    "facing": {
+      "filename": "Triple Draw Facing Open Ranges.pdf",
+      "sha256": "a2bcba4697f3b2f500295c9fbcb936f687ea1cd513bdf78f7c131f5ce2ef3fa1"
+    }
+  },
+  "notation": {
+    "dN": "Draw N cards. A pat hand draws zero.",
+    "ranks": "Rank strings use T for ten. The ranking of eligible draws depends on the chart category.",
+    "+": "As strong or stronger within the specified draw category, with explicit chart exclusions taking precedence. The PDF shorthand is not an exhaustive ordered combo map.",
+    "(ranks)": "Extra blockers in the discarded cards. Example: 32(22) keeps 32 and already holds two other deuces.",
+    "(P)": "One extra card pairing a kept rank.",
+    "(PP)": "Extra copies of two different kept ranks. A double-paired d2 has five cards with three different ranks.",
+    "MP": "The facing-open chart’s MP section is mapped to HJ in this six-handed trainer. MP is also referenced by other positions in the chart.",
+    "EP": "For scenario routing, UTG and HJ count as early against SB. SB uses the steal branch against CO and BTN.",
+    "loose_co": "Use the PDF’s explicit alternative BB defense against a loose CO opener. Other cases use the chart baseline."
+  },
+  "referenceNotes": [
+    "The opening chart uses shorthand that builds across seats, with explicit position-specific restrictions overriding prior guidance. Reference rules are curated reading aids, not an evaluator for unseen hands.",
+    "For facing-open additions, the listed 3-bet blocker cases override the corresponding flat when both could apply. Local position rules qualify the general pat-hand guidance.",
+    "The scenario bank assumes action has folded to the opener or hero and that all players between opener and hero have folded. No limpers or callers are present in the facing-RFI spot.",
+    "Fold-only items represent baseline chart inferences for specific reviewed hands. The PDFs leave some opponent-dependent boundaries, range expansions, and mixed frequencies open."
+  ],
+  "rules": {
+    "open.utg": {
+      "sourceId": "opening",
+      "page": 1,
+      "section": "UTG",
+      "guidance": {
+        "pat": "Stand pat with an 8-low or better.",
+        "d1": "Open 8654+ with 7654 excluded.",
+        "d2": "Open 542+, 752+, 842+, excluding 632 and 762 by default. A dead 2 can justify adding hands; no exact expansion is given.",
+        "d3": "Open 32(22), 32(33), 32(32), 42(22), and 72(22)."
+      },
+      "referencedRuleIds": []
+    },
+    "open.hj": {
+      "sourceId": "opening",
+      "page": 1,
+      "section": "HJ",
+      "guidance": {
+        "pat": "Stand pat with an 8-low or better.",
+        "d1": "Add 8753 and 8754.",
+        "d2": "Add 762, 852 and 753. 632(2) and 872(2) are optional adds.",
+        "d3": "Open 32(P), 42(42), 52(22) and 72(72)."
+      },
+      "referencedRuleIds": [
+        "open.utg"
+      ]
+    },
+    "open.co": {
+      "sourceId": "opening",
+      "page": 1,
+      "section": "CO",
+      "guidance": {
+        "pat": "Stand pat with an 8-low or better, plus 96543 and 97654.",
+        "d1": "Use the HJ one-card-draw range.",
+        "d2": "The row lists 632, 754, 854 and 872 as additions.",
+        "d3": "Open 32, 42, 72 and 52(P)."
+      },
+      "referencedRuleIds": [
+        "open.hj"
+      ]
+    },
+    "open.btn": {
+      "sourceId": "opening",
+      "page": 1,
+      "section": "BTN",
+      "guidance": {
+        "pat": "The row lists T9875, T8765, T7654 and T6543 as pat opens.",
+        "d1": "Open all hands in the course’s d1 class.",
+        "d2": "Open all hands in the course’s d2 class except 654, 765 and 876.",
+        "d3": "The row lists 52, 62(P) and 82(P) as additions.",
+        "d4": "Open 2(2)."
+      },
+      "referencedRuleIds": [
+        "open.co"
+      ]
+    },
+    "open.sb": {
+      "sourceId": "opening",
+      "page": 1,
+      "section": "SB",
+      "guidance": {
+        "pat_and_d1": "Play any course-classified pat or d1. The surrounding limp/raise instructions imply a raise for these groups.",
+        "d2": "Complete the weakest draws and raise the rest. The boundary is unspecified.",
+        "d3": "Complete most draws and raise the strongest. The boundary is unspecified.",
+        "d4": "Complete with a 2 or with 33, 44 or 55. With a qualifying pair, keep one card of that rank and discard its mate."
+      },
+      "referencedRuleIds": []
+    },
+    "open.bb_limp": {
+      "sourceId": "opening",
+      "page": 2,
+      "section": "BB versus SB limp",
+      "guidance": {
+        "raise": "Raise any course-classified d2, 82+ or 63(P)+.",
+        "check": "Take the free draw with hands outside the raising range. This is the betting default when no raise is made."
+      },
+      "referencedRuleIds": []
+    },
+    "open.snows": {
+      "sourceId": "opening",
+      "page": 2,
+      "section": "Possible snows",
+      "guidance": {
+        "early_position": "Four deuces, four sevens, and 22288.",
+        "co_and_btn": "222HH, 333, 88855 and 77733. H denotes a high card by inference; the chart gives no cutoff.",
+        "sb": "7766 and 8877.",
+        "qualification": "Candidate rank patterns for bluffing by standing pat. The chart supplies no frequency or automatic opening rule for these hands."
+      },
+      "referencedRuleIds": []
+    },
+    "face.pat": {
+      "sourceId": "facing",
+      "page": 1,
+      "section": "General pat-hand guidance",
+      "guidance": {
+        "three_bet": "3-bet hands played pat as a general rule. The chart reserves pat 9s for steal positions and pat tens for blind-versus-blind situations.",
+        "qualification": "Use the position-specific discussion when it qualifies this rule, especially the SB versus early-position entry."
+      },
+      "referencedRuleIds": []
+    },
+    "face.mp": {
+      "sourceId": "facing",
+      "page": 1,
+      "section": "MP",
+      "guidance": {
+        "d1_call": "Always flat 7543. Flat 6532, 6542 and 6432 without an extra 2. Flat 5432 without an extra 2, 3 or 4.",
+        "d1_three_bet": "3-bet 8753+ excluding open-ended straight draws, subject to the listed flat exceptions.",
+        "d2_call": "Flat 742, 752, 832 and 842 as baseline cases.",
+        "d2_three_bet": "3-bet 432, 732, 742(P), 752(P) and 832(PP). These blocker cases take precedence over the corresponding flats."
+      },
+      "referencedRuleIds": [
+        "face.pat"
+      ]
+    },
+    "face.co": {
+      "sourceId": "facing",
+      "page": 1,
+      "section": "CO",
+      "guidance": {
+        "d1": "No flats with d1s. The 3-bet threshold is 8754+.",
+        "d2_call": "Add 762 and 862(P) to the flatting range, unless the hand qualifies as a 3-bet.",
+        "d2_three_bet": "Add 752+, single-paired 762, 753 and 852+, and double-paired 763 and 862."
+      },
+      "referencedRuleIds": [
+        "face.mp",
+        "face.pat"
+      ]
+    },
+    "face.btn": {
+      "sourceId": "facing",
+      "page": 1,
+      "section": "BTN",
+      "guidance": {
+        "d1": "No flats with d1s. The 3-bet threshold is 8763+.",
+        "d2_call": "Add 862, 753, 763(P) and 863(P) as flats, with 3-bet cases taking precedence.",
+        "d2_three_bet": "Add double-paired 543 and 863 to the 3-bet range.",
+        "qualification": "Tighten against early position and loosen against CO. The chart gives neither exact cutoffs nor frequencies for those adjustments."
+      },
+      "referencedRuleIds": [
+        "face.co",
+        "face.pat"
+      ]
+    },
+    "face.sb_early": {
+      "sourceId": "facing",
+      "page": 1,
+      "section": "SB versus EP",
+      "guidance": {
+        "baseline": "Use MP as the baseline.",
+        "pat_8_or_7": "The section says to mix pat and 3-bet with 8s and 7s. Standing pat and 3-betting are separate decisions; the chart does not specify the exact betting mix or frequencies.",
+        "nine_lows": "3-bet 96543. Break or fold the other pat 9s."
+      },
+      "referencedRuleIds": [
+        "face.mp",
+        "face.pat"
+      ]
+    },
+    "face.sb_steal": {
+      "sourceId": "facing",
+      "page": 1,
+      "section": "SB versus a steal",
+      "guidance": {
+        "baseline": "Use BTN as the reference and play looser against a BTN open. The adjustment is qualitative.",
+        "nine_lows": "Stand pat with unbreakable 9s."
+      },
+      "referencedRuleIds": [
+        "face.btn",
+        "face.pat"
+      ]
+    },
+    "face.bb_early": {
+      "sourceId": "facing",
+      "page": 2,
+      "section": "BB versus EP through CO",
+      "guidance": {
+        "baseline": "Use the MP range against early position through a baseline CO opener.",
+        "pat": "Hands played pat are never flatted."
+      },
+      "referencedRuleIds": [
+        "face.mp",
+        "face.pat"
+      ]
+    },
+    "face.bb_steal": {
+      "sourceId": "facing",
+      "page": 2,
+      "section": "BB versus BTN or loose CO",
+      "guidance": {
+        "flat": "Flat d2s down to examples such as 654 and d3s down to examples such as 82 and 43.",
+        "three_bet": "Use the BTN 3-bet range."
+      },
+      "referencedRuleIds": [
+        "face.btn",
+        "face.pat"
+      ]
+    },
+    "face.bb_sb": {
+      "sourceId": "facing",
+      "page": 2,
+      "section": "BB versus SB raise",
+      "guidance": {
+        "flat": "Defend a bare 2 or 3, 86, 76, bad d2s and medium unpaired d2s. Bare 4 and 87 are borderline depending on rake and opener looseness.",
+        "three_bet": "3-bet 842+; single-paired 632+, 753, 763, 854+ and 863+; and all double-paired d2s."
+      },
+      "referencedRuleIds": [
+        "face.pat"
+      ]
+    }
+  },
+  "coverage": {
+    "scenarios": 217,
+    "bySpotType": {
+      "unopened": 64,
+      "facing_sb_limp": 6,
+      "facing_rfi": 147
+    },
+    "graded": 212,
+    "discussion": 5,
+    "foldOnly": 53
+  },
+  "scenarios": [
+    {
+      "id": "unopened-utg-pat-8",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2c",
+        "6h",
+        "3h",
+        "8s",
+        "5c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "Open this made 8-low and stand pat.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-8654",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5s",
+        "6h",
+        "4d",
+        "Kd",
+        "8h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 1,
+      "explanation": "8654 is the UTG one-card-draw boundary named in the chart.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-8753",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Kh",
+        "5d",
+        "3s",
+        "7d",
+        "8d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The chart first adds 8753 as a one-card open in HJ; this hand has no listed UTG two-card alternative.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-7654",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5d",
+        "6s",
+        "Ks",
+        "7c",
+        "4d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The UTG row explicitly excludes 7654. Neither end of this four-card run is a clean low-card improvement.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-752",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "7d",
+        "Ks",
+        "5h",
+        "2h",
+        "Qd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "752 is a listed UTG two-card open.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-842",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qs",
+        "Ks",
+        "8c",
+        "2s",
+        "4h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "842 reaches the UTG two-card opening range.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-632-no-dead-2",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qc",
+        "Ks",
+        "2s",
+        "6s",
+        "3c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "632 is excluded by default from the UTG two-card range. You hold no extra 2.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-762-no-dead-2",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "7s",
+        "6h",
+        "Qd",
+        "Kd",
+        "2h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "762 is excluded from the baseline UTG two-card range. It opens from HJ.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-32-two-blockers",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "3c",
+        "2d",
+        "3s",
+        "Kc",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "3",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "The extra 3 and 2 satisfy the UTG blocker requirement for drawing three to 32.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-32-one-blocker",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2c",
+        "Kh",
+        "3c",
+        "Qs",
+        "2d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The UTG 32 combinations require two extra low blockers. One duplicate is sufficient for this hand from HJ.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-42-two-deuces",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2d",
+        "2s",
+        "4c",
+        "2c",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "4",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "Two additional deuces make 42 a charted UTG three-card open.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-utg-72-two-deuces",
+      "spotType": "unopened",
+      "heroPosition": "UTG",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2d",
+        "7s",
+        "2s",
+        "Ks",
+        "2c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "7",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "The chart lists 72 with two additional deuces as an UTG three-card open.",
+      "sourceRuleId": "open.utg"
+    },
+    {
+      "id": "unopened-hj-pat-8",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "3h",
+        "4s",
+        "2c",
+        "8h",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "A made 8-low is a pat HJ open.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-8754",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "7s",
+        "8c",
+        "5c",
+        "Kd",
+        "4h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "5",
+        "4"
+      ],
+      "drawCount": 1,
+      "explanation": "HJ adds 8754 to the one-card opening range.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-8763",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "6c",
+        "7c",
+        "3s",
+        "8s",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8763 falls outside the HJ one-card range and has no listed HJ two-card fallback.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-762",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2d",
+        "Qd",
+        "7s",
+        "Kh",
+        "6s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "762 moves into the two-card opening range from HJ.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-753",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qd",
+        "3h",
+        "Ks",
+        "7c",
+        "5d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "753 is a listed HJ two-card open without a deuce.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-872-no-dead-2",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "7h",
+        "Qh",
+        "Kc",
+        "8c",
+        "2d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The HJ chart requires an extra deuce for this optional 872 open.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-872-dead-2",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2h",
+        "7h",
+        "Kd",
+        "2d",
+        "8c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold",
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The HJ chart allows adding 872 when you hold another deuce. Opening is optional.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-632-dead-2",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2c",
+        "3h",
+        "6h",
+        "Kc",
+        "2d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold",
+        "raise"
+      ],
+      "keepRanks": [
+        "6",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "Holding a second deuce makes 632 an optional HJ open.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-32-paired",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "3s",
+        "2d",
+        "Qd",
+        "Kd",
+        "3c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "3",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "One extra 3 satisfies 32(P) from HJ.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-32-unpaired",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qh",
+        "3s",
+        "2s",
+        "Jc",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "HJ requires a duplicate of the 3 or 2 for this three-card draw. CO can open bare 32.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-42-double-paired",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Ks",
+        "2h",
+        "4d",
+        "4c",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "4",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "An extra 4 and an extra 2 match the 42(42) row.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-52-two-deuces",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2c",
+        "Kd",
+        "2h",
+        "5s",
+        "2d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "5",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "The HJ chart allows drawing three to 52 with two additional deuces.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-hj-72-one-deuce",
+      "spotType": "unopened",
+      "heroPosition": "HJ",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qc",
+        "7d",
+        "2s",
+        "Kc",
+        "2c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The HJ 72 example requires an extra 7 and an extra 2. This hand has only the duplicate deuce.",
+      "sourceRuleId": "open.hj"
+    },
+    {
+      "id": "unopened-co-pat-96543",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5s",
+        "9c",
+        "6s",
+        "4h",
+        "3d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "9",
+        "6",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 0,
+      "explanation": "The CO chart gives 96543 as a pat 9 open.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-pat-97654",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "6s",
+        "4d",
+        "5h",
+        "7h",
+        "9h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "9",
+        "7",
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 0,
+      "explanation": "The CO chart adds 97654 as a pat hand.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-8753",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5d",
+        "Kc",
+        "7s",
+        "8c",
+        "3d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "5",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "CO keeps the HJ one-card range, including 8753.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-8763",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "8c",
+        "3s",
+        "Kd",
+        "7c",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "CO keeps the HJ one-card range. This hand also lacks a listed CO two-card fallback.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-632",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2h",
+        "Kh",
+        "6s",
+        "Qh",
+        "3c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "6",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "632 opens from CO without requiring an extra deuce.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-754",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5s",
+        "4d",
+        "7c",
+        "Kd",
+        "Qh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "4"
+      ],
+      "drawCount": 2,
+      "explanation": "CO adds 754 as a two-card draw.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-854",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qs",
+        "8h",
+        "4c",
+        "5d",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "5",
+        "4"
+      ],
+      "drawCount": 2,
+      "explanation": "CO adds 854 as a two-card draw.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-872",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qd",
+        "8s",
+        "7c",
+        "Kh",
+        "2d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "CO can open 872 without a blocker.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-42-unpaired",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Jd",
+        "Kc",
+        "4d",
+        "Qh",
+        "2c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "4",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "CO opens 42 as a three-card draw without extra blockers.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-52-paired",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2h",
+        "5c",
+        "Kc",
+        "Qd",
+        "5d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "5",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "The extra 5 meets the 52(P) condition.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-52-unpaired",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qd",
+        "Jh",
+        "Kc",
+        "5h",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "CO needs a duplicate 5 or 2 for this draw. BTN can open bare 52.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-co-82-paired",
+      "spotType": "unopened",
+      "heroPosition": "CO",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "8c",
+        "Qs",
+        "2h",
+        "Kd",
+        "8s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The CO row does not add 82(P) as a three-card open. That change appears at BTN.",
+      "sourceRuleId": "open.co"
+    },
+    {
+      "id": "unopened-btn-pat-t9875",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5c",
+        "Ts",
+        "7c",
+        "8s",
+        "9d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "T",
+        "9",
+        "8",
+        "7",
+        "5"
+      ],
+      "drawCount": 0,
+      "explanation": "T9875 is one of the pat tens the BTN chart names.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-pat-t8765",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5c",
+        "6s",
+        "8h",
+        "Tc",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "T",
+        "8",
+        "7",
+        "6",
+        "5"
+      ],
+      "drawCount": 0,
+      "explanation": "T8765 is a listed BTN pat open.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-pat-t7654",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "7h",
+        "6h",
+        "4c",
+        "5s",
+        "Td"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "T",
+        "7",
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 0,
+      "explanation": "T7654 is a listed BTN pat open.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-pat-t6543",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "4h",
+        "Th",
+        "3s",
+        "6h",
+        "5c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "T",
+        "6",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 0,
+      "explanation": "T6543 is a listed BTN pat open.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-8763",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Ks",
+        "3c",
+        "8s",
+        "7c",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "BTN can open this one-card draw.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-863",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "8c",
+        "Kd",
+        "3h",
+        "6c",
+        "Qc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "863 is a two-card draw outside the three explicitly excluded BTN triples.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-654",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qd",
+        "Kh",
+        "4h",
+        "5d",
+        "6s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "654 is explicitly excluded from the BTN two-card range.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-765",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5h",
+        "Kc",
+        "Qs",
+        "7h",
+        "6d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "765 is explicitly excluded from the BTN two-card range.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-876",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "8d",
+        "7d",
+        "Ks",
+        "Qc",
+        "6h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "876 is explicitly excluded from the BTN two-card range.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-52-unpaired",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Ks",
+        "Qc",
+        "5s",
+        "2d",
+        "Jd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "5",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "BTN adds bare 52 as a three-card open.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-62-paired",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "6h",
+        "Qc",
+        "2c",
+        "6c",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "6",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "An extra 6 satisfies the listed 62(P) condition.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-82-paired",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2d",
+        "Qc",
+        "8s",
+        "Kh",
+        "8h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "An extra 8 satisfies the listed 82(P) condition.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-82-unpaired",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qc",
+        "Ks",
+        "2s",
+        "Js",
+        "8d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The BTN range requires an extra 8 or 2 for this three-card draw.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-bare-2",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Kc",
+        "Qd",
+        "2h",
+        "Jc",
+        "Ah"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The chart includes the four-card draw with an extra deuce. A bare 2 misses that cutoff.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-btn-paired-2",
+      "spotType": "unopened",
+      "heroPosition": "BTN",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "2c",
+        "Jh",
+        "Qc",
+        "2d",
+        "Kc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "2"
+      ],
+      "drawCount": 4,
+      "explanation": "The second deuce is a blocker. Open, then draw four to the single kept deuce.",
+      "sourceRuleId": "open.btn"
+    },
+    {
+      "id": "unopened-sb-pat-9",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "7h",
+        "9s",
+        "5s",
+        "4s",
+        "6h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "9",
+        "7",
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 0,
+      "explanation": "The SB opening row plays course-classified pat hands, including this made 9.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-strong-d1",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "7d",
+        "2c",
+        "3h",
+        "4d",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Raise this strong one-card draw in the SB.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-strong-d2",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qh",
+        "3c",
+        "Kh",
+        "4h",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "432 belongs among the strong two-card draws. The SB reserves limps for the weakest draws.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-weak-d2",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5c",
+        "Kc",
+        "7c",
+        "6s",
+        "Qs"
+      ],
+      "grading": "discussion",
+      "acceptedActions": [],
+      "keepRanks": [
+        "7",
+        "6",
+        "5"
+      ],
+      "drawCount": 2,
+      "explanation": "This is an example of a weak two-card draw. The chart assigns the weakest two-card draws to limping but leaves the exact split unspecified.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-strong-d3",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qs",
+        "Jd",
+        "2h",
+        "3c",
+        "Ks"
+      ],
+      "grading": "discussion",
+      "acceptedActions": [],
+      "keepRanks": [
+        "3",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "32 illustrates the strong end of the three-card draws. The chart raises the strongest group and limps most of the rest, without a precise cutoff.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-bare-2",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qc",
+        "2s",
+        "Kh",
+        "Ad",
+        "Js"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "limp"
+      ],
+      "keepRanks": [
+        "2"
+      ],
+      "drawCount": 4,
+      "explanation": "SB can complete with a bare 2 and draw four.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-pair-33",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "3s",
+        "Ks",
+        "3h",
+        "Jd",
+        "Qs"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "limp"
+      ],
+      "keepRanks": [
+        "3"
+      ],
+      "drawCount": 4,
+      "explanation": "Complete with 33. Keep one 3 and discard the other as a blocker.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-pair-44",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "4h",
+        "Kh",
+        "Qc",
+        "4c",
+        "Jd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "limp"
+      ],
+      "keepRanks": [
+        "4"
+      ],
+      "drawCount": 4,
+      "explanation": "44 sits inside the SB 33–55 completing range. Keep one 4.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-pair-55",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "5h",
+        "Jc",
+        "Kd",
+        "Qh",
+        "5s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "limp"
+      ],
+      "keepRanks": [
+        "5"
+      ],
+      "drawCount": 4,
+      "explanation": "55 is the upper end of the listed low-pair completing range. Keep one 5.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-pair-66",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Qd",
+        "Kd",
+        "Jc",
+        "6s",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "66 falls just outside the listed SB 33–55 completing range.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-bare-3",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Ah",
+        "3d",
+        "Qh",
+        "Jd",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The SB opening chart includes a bare 2 and low pairs as four-card draws. This lone 3 falls short.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "unopened-sb-bare-4",
+      "spotType": "unopened",
+      "heroPosition": "SB",
+      "openerPosition": null,
+      "openerProfile": null,
+      "cards": [
+        "Ks",
+        "Ac",
+        "Jc",
+        "4d",
+        "Qs"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "A lone 4 misses the four-card completing range. A second 4 would qualify as a blocker.",
+      "sourceRuleId": "open.sb"
+    },
+    {
+      "id": "facing_sb_limp-bb-sb-432",
+      "spotType": "facing_sb_limp",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": null,
+      "cards": [
+        "Qd",
+        "3c",
+        "Kh",
+        "2s",
+        "4d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "Raise a two-card draw after the SB limps.",
+      "sourceRuleId": "open.bb_limp"
+    },
+    {
+      "id": "facing_sb_limp-bb-sb-654",
+      "spotType": "facing_sb_limp",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": null,
+      "cards": [
+        "6c",
+        "5h",
+        "4s",
+        "Qs",
+        "Kc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 2,
+      "explanation": "The BB chart says to raise any course-classified two-card draw against a limp, including this weak one.",
+      "sourceRuleId": "open.bb_limp"
+    },
+    {
+      "id": "facing_sb_limp-bb-sb-82",
+      "spotType": "facing_sb_limp",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": null,
+      "cards": [
+        "Jd",
+        "Qs",
+        "8c",
+        "2c",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "8",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "The chart expressly allows raising 82 without a duplicate.",
+      "sourceRuleId": "open.bb_limp"
+    },
+    {
+      "id": "facing_sb_limp-bb-sb-63-paired",
+      "spotType": "facing_sb_limp",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": null,
+      "cards": [
+        "Kd",
+        "6s",
+        "Qh",
+        "3c",
+        "6h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "raise"
+      ],
+      "keepRanks": [
+        "6",
+        "3"
+      ],
+      "drawCount": 3,
+      "explanation": "The second 6 makes this a 63(P) raise.",
+      "sourceRuleId": "open.bb_limp"
+    },
+    {
+      "id": "facing_sb_limp-bb-sb-63-unpaired",
+      "spotType": "facing_sb_limp",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": null,
+      "cards": [
+        "3s",
+        "6s",
+        "Qd",
+        "Kh",
+        "Jc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "check"
+      ],
+      "keepRanks": [
+        "6",
+        "3"
+      ],
+      "drawCount": 3,
+      "explanation": "Without an extra 6 or 3, 63 misses the listed raising threshold. Take the free draw.",
+      "sourceRuleId": "open.bb_limp"
+    },
+    {
+      "id": "facing_sb_limp-bb-sb-bare-2",
+      "spotType": "facing_sb_limp",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": null,
+      "cards": [
+        "Qh",
+        "Kd",
+        "Jd",
+        "Ad",
+        "2h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "check"
+      ],
+      "keepRanks": [
+        "2"
+      ],
+      "drawCount": 4,
+      "explanation": "A bare 2 falls outside the listed raise range against a limp. Take the free draw.",
+      "sourceRuleId": "open.bb_limp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-7543",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "5c",
+        "3s",
+        "Ks",
+        "4d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "The MP range flats 7543 even when other one-card draws of similar strength can 3-bet.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-6532-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5c",
+        "6s",
+        "2d",
+        "3d",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Flat 6532 without holding a second deuce.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-742-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7d",
+        "Qc",
+        "Kc",
+        "2h",
+        "4s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "A bare 742 is a flat in the MP two-card range.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-742-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4s",
+        "2s",
+        "7d",
+        "4h",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 4 upgrades 742(P) from a flat to a 3-bet.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-732",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qs",
+        "3s",
+        "2d",
+        "Ks",
+        "7c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The MP range explicitly 3-bets the strong two-card draw 732.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kd",
+        "5c",
+        "7h",
+        "4s",
+        "8d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8754 is just beyond the MP 8753 one-card 3-bet threshold and lacks a listed flat or two-card fallback here.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-852",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5s",
+        "Kd",
+        "2c",
+        "Qs",
+        "8c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The MP range flats 842 and excludes this next weaker 8-low two-card draw from the charted flats.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-pat-8",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4s",
+        "8h",
+        "7s",
+        "3h",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "Use the general 3-bet rule for this made 8-low.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-8753",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "Kc",
+        "5d",
+        "3s",
+        "8s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "5",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "8753 itself qualifies for a 3-bet at the MP one-card threshold.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-7654",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4d",
+        "6s",
+        "5h",
+        "7s",
+        "Kc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The one-card 3-bet range excludes open-ended straight draws like this one. There is no listed fallback in this position.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-6542-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4c",
+        "Kd",
+        "5s",
+        "2c",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "4",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "6542 without an extra deuce is a named flat.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-6432-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kc",
+        "2d",
+        "6h",
+        "4c",
+        "3d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Call with 6432 when you have no extra deuce.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-5432-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5c",
+        "3d",
+        "4c",
+        "2d",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "5",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "The flat applies when there is no extra 2, 3 or 4.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-6532-dead-2",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6s",
+        "2h",
+        "5c",
+        "3s",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "The spare 2 removes this exact hand from the chart’s 6532 flat exception. It qualifies under the one-card 3-bet threshold.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-752-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qs",
+        "7h",
+        "Kc",
+        "2h",
+        "5h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "752 without a pairing blocker is a flat in the MP range.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-752-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5s",
+        "Ks",
+        "7d",
+        "2s",
+        "5h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The second 5 upgrades 752(P) into the listed 3-bet range.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-832-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "8d",
+        "3d",
+        "Qc",
+        "2c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "Call with unpaired 832 in the MP range.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-hj-utg-832-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "HJ",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8c",
+        "8s",
+        "3s",
+        "2s",
+        "3h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "Extra copies of the 8 and 3 make this an 832(PP) 3-bet.",
+      "sourceRuleId": "face.mp"
+    },
+    {
+      "id": "facing_rfi-co-utg-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4c",
+        "Kh",
+        "7d",
+        "8d",
+        "5d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "5",
+        "4"
+      ],
+      "drawCount": 1,
+      "explanation": "8754 is the cutoff for the CO one-card 3-bet range.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-8763",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kh",
+        "6s",
+        "7s",
+        "3c",
+        "8s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8763 is outside the CO one-card 3-bet range, and CO has no one-card flats. This hand lacks the double-paired 763 fallback.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-752",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qh",
+        "5h",
+        "7c",
+        "2s",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "CO adds 752 or better to the two-card 3-bet range.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-762-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2s",
+        "Qh",
+        "7c",
+        "6d",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The CO row adds unpaired 762 as a flat.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-762-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2h",
+        "7s",
+        "Kh",
+        "6s",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 7 meets the single-paired 762 3-bet condition.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-753-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3s",
+        "7h",
+        "3d",
+        "5h",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "A duplicate 3 qualifies 753 for the CO single-pair 3-bet range.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-862-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kc",
+        "Qd",
+        "2c",
+        "6h",
+        "8h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "CO requires a pairing blocker to flat 862. The BTN chart allows unpaired 862.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-862-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8h",
+        "2s",
+        "8c",
+        "6c",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 8 satisfies the listed 862(P) flat.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-862-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6d",
+        "8h",
+        "2c",
+        "6c",
+        "8d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The double-paired 862 line takes precedence over the one-pair flat.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-utg-763-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3h",
+        "6h",
+        "6c",
+        "7s",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The CO row 3-bets two-card 763 when it carries two pairing blockers.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4s",
+        "7c",
+        "Kc",
+        "8h",
+        "5d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "5",
+        "4"
+      ],
+      "drawCount": 1,
+      "explanation": "8754 is the cutoff for the CO one-card 3-bet range.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-8763",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6h",
+        "8h",
+        "Kc",
+        "3h",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8763 is outside the CO one-card 3-bet range, and CO has no one-card flats. This hand lacks the double-paired 763 fallback.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-752",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5s",
+        "7s",
+        "2c",
+        "Qc",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "CO adds 752 or better to the two-card 3-bet range.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-762-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2h",
+        "Kd",
+        "Qc",
+        "7c",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The CO row adds unpaired 762 as a flat.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-762-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6h",
+        "2h",
+        "Kc",
+        "7s",
+        "7c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 7 meets the single-paired 762 3-bet condition.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-753-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3h",
+        "5d",
+        "3s",
+        "7d",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "A duplicate 3 qualifies 753 for the CO single-pair 3-bet range.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-862-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2c",
+        "Qh",
+        "8h",
+        "Kh",
+        "6d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "CO requires a pairing blocker to flat 862. The BTN chart allows unpaired 862.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-862-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "8d",
+        "8c",
+        "2d",
+        "6d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 8 satisfies the listed 862(P) flat.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-862-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2h",
+        "6c",
+        "8s",
+        "6d",
+        "8d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The double-paired 862 line takes precedence over the one-pair flat.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-co-hj-763-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "CO",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7s",
+        "6d",
+        "6c",
+        "7h",
+        "3d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The CO row 3-bets two-card 763 when it carries two pairing blockers.",
+      "sourceRuleId": "face.co"
+    },
+    {
+      "id": "facing_rfi-btn-utg-strong-d1",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kh",
+        "4d",
+        "7h",
+        "3c",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "A strong one-card draw fits the BTN 3-bet range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-utg-8764",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6c",
+        "4c",
+        "8d",
+        "Kh",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8764 is one step weaker than the listed one-card boundary, and the BTN chart gives no one-card flats. The hand lacks a listed two-card fallback.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-utg-763-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qs",
+        "6c",
+        "7h",
+        "Kh",
+        "3s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "763 needs a pairing blocker to reach the BTN chart’s baseline flatting range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-utg-strong-d2",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3c",
+        "Qd",
+        "Kd",
+        "4s",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The strong 432 two-card 3-bet carries over from the earlier ranges.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-utg-543-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3d",
+        "4h",
+        "4s",
+        "5h",
+        "3h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The BTN row adds double-paired 543 to the 3-bet range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-utg-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kd",
+        "7h",
+        "4c",
+        "8s",
+        "5c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "5",
+        "4"
+      ],
+      "drawCount": 1,
+      "explanation": "8754 is inside the one-card boundary and is also listed as a 3-bet one seat earlier.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-hj-strong-d1",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2s",
+        "3d",
+        "4h",
+        "Kc",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "A strong one-card draw fits the BTN 3-bet range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-hj-8764",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kc",
+        "8c",
+        "4c",
+        "6d",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8764 is one step weaker than the listed one-card boundary, and the BTN chart gives no one-card flats. The hand lacks a listed two-card fallback.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-hj-763-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kd",
+        "Qs",
+        "6c",
+        "3c",
+        "7d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "763 needs a pairing blocker to reach the BTN chart’s baseline flatting range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-hj-strong-d2",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kd",
+        "3h",
+        "2h",
+        "4s",
+        "Qd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The strong 432 two-card 3-bet carries over from the earlier ranges.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-hj-543-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4h",
+        "3d",
+        "4c",
+        "3s",
+        "5c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The BTN row adds double-paired 543 to the 3-bet range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-hj-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5s",
+        "7c",
+        "8d",
+        "Kh",
+        "4h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "5",
+        "4"
+      ],
+      "drawCount": 1,
+      "explanation": "8754 is inside the one-card boundary and is also listed as a 3-bet one seat earlier.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-strong-d1",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7s",
+        "2c",
+        "4s",
+        "3d",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "A strong one-card draw fits the BTN 3-bet range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-8764",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7c",
+        "4s",
+        "6s",
+        "8c",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8764 is one step weaker than the listed one-card boundary, and the BTN chart gives no one-card flats. The hand lacks a listed two-card fallback.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-763-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qs",
+        "6c",
+        "7c",
+        "3h",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "763 needs a pairing blocker to reach the BTN chart’s baseline flatting range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-strong-d2",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4c",
+        "2h",
+        "Ks",
+        "Qh",
+        "3c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The strong 432 two-card 3-bet carries over from the earlier ranges.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-543-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3s",
+        "3c",
+        "5d",
+        "4s",
+        "4h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The BTN row adds double-paired 543 to the 3-bet range.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-8763",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "3c",
+        "6h",
+        "Kc",
+        "8d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "8763 is the charted BTN one-card 3-bet boundary.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-862",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6c",
+        "Qh",
+        "8h",
+        "2h",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "BTN adds 862 as a flat without requiring the CO blocker.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-753",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "7h",
+        "3c",
+        "Qc",
+        "5s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "BTN adds unpaired 753 as a flat.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-763-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6s",
+        "7d",
+        "Kd",
+        "7c",
+        "3s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "One extra 7 matches the 763(P) flat.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-863-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6d",
+        "8d",
+        "3h",
+        "8h",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "A single extra 8 matches the 863(P) flat.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-863-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3d",
+        "6s",
+        "8h",
+        "8s",
+        "6d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The two pairing blockers upgrade this 863 into a BTN 3-bet.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-btn-co-below-d1-cutoff-adjustment",
+      "spotType": "facing_rfi",
+      "heroPosition": "BTN",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8d",
+        "5c",
+        "Kh",
+        "7c",
+        "6d"
+      ],
+      "grading": "discussion",
+      "acceptedActions": [],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The chart gives a baseline 8763 threshold and says to loosen against CO. It does not provide an exact expansion or override for this open-ended draw.",
+      "sourceRuleId": "face.btn"
+    },
+    {
+      "id": "facing_rfi-sb-utg-7543",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3h",
+        "4c",
+        "5h",
+        "Ks",
+        "7d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "The MP range flats 7543 even when other one-card draws of similar strength can 3-bet.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-6532-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2d",
+        "5d",
+        "Kc",
+        "3d",
+        "6h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Flat 6532 without holding a second deuce.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-742-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qd",
+        "2s",
+        "7c",
+        "Kd",
+        "4d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "A bare 742 is a flat in the MP two-card range.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-742-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2h",
+        "Kc",
+        "4d",
+        "7s",
+        "4h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 4 upgrades 742(P) from a flat to a 3-bet.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-732",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qc",
+        "7d",
+        "2d",
+        "3h",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The MP range explicitly 3-bets the strong two-card draw 732.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5d",
+        "Kc",
+        "7d",
+        "8c",
+        "4c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8754 is just beyond the MP 8753 one-card 3-bet threshold and lacks a listed flat or two-card fallback here.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-852",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kc",
+        "2d",
+        "8s",
+        "Qc",
+        "5d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The MP range flats 842 and excludes this next weaker 8-low two-card draw from the charted flats.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-pat-96543",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4s",
+        "3h",
+        "9s",
+        "5s",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "9",
+        "6",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 0,
+      "explanation": "96543 is the specific 9-low listed as a 3-bet against an early open.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-utg-pat-7-mix",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4c",
+        "3s",
+        "5d",
+        "2h",
+        "7d"
+      ],
+      "grading": "discussion",
+      "acceptedActions": [],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "The SB note mentions mixing pat and 3-bet with 7s and 8s. The PDF gives no precise betting mix for this made 7.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-7543",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5s",
+        "3h",
+        "4s",
+        "Kd",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "The MP range flats 7543 even when other one-card draws of similar strength can 3-bet.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-6532-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6d",
+        "Kc",
+        "3d",
+        "5h",
+        "2h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Flat 6532 without holding a second deuce.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-742-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4h",
+        "Kc",
+        "7h",
+        "Qc",
+        "2h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "A bare 742 is a flat in the MP two-card range.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-742-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "2h",
+        "Kc",
+        "4s",
+        "4d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 4 upgrades 742(P) from a flat to a 3-bet.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-732",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7s",
+        "2s",
+        "3c",
+        "Qs",
+        "Kc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The MP range explicitly 3-bets the strong two-card draw 732.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "5h",
+        "4s",
+        "8d",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8754 is just beyond the MP 8753 one-card 3-bet threshold and lacks a listed flat or two-card fallback here.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-852",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kh",
+        "8d",
+        "2d",
+        "Qc",
+        "5s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The MP range flats 842 and excludes this next weaker 8-low two-card draw from the charted flats.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-pat-96543",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6s",
+        "3h",
+        "5s",
+        "4c",
+        "9d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "9",
+        "6",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 0,
+      "explanation": "96543 is the specific 9-low listed as a 3-bet against an early open.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-hj-pat-7-mix",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "3s",
+        "4s",
+        "5d",
+        "2h"
+      ],
+      "grading": "discussion",
+      "acceptedActions": [],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "The SB note mentions mixing pat and 3-bet with 7s and 8s. The PDF gives no precise betting mix for this made 7.",
+      "sourceRuleId": "face.sb_early"
+    },
+    {
+      "id": "facing_rfi-sb-co-strong-d1",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "Kd",
+        "3h",
+        "2h",
+        "4d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Use the BTN range as a baseline against a steal. It 3-bets this strong one-card draw.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-co-strong-d2",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2c",
+        "Kh",
+        "Qh",
+        "4s",
+        "3c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "This strong two-card draw qualifies under the BTN reference range.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-co-862",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qs",
+        "6h",
+        "Kd",
+        "2h",
+        "8d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The BTN reference range includes an unpaired 862 flat against a steal.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-co-unbreakable-9",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5h",
+        "4d",
+        "9d",
+        "6s",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "9",
+        "7",
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 0,
+      "explanation": "Keep this unbreakable 9 pat against a steal. The general facing-open advice 3-bets hands played pat.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-co-876",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qc",
+        "6h",
+        "Kc",
+        "7d",
+        "8c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "876 is below the listed BTN-reference two-card defenses. The PDF gives no exact wider boundary against BTN.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-co-bare-2",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qc",
+        "Kh",
+        "2s",
+        "Jd",
+        "Ad"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The BTN reference range gives no four-card continuation, and the chart does not add this bare deuce as a steal defense for SB.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-btn-strong-d1",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "7d",
+        "3d",
+        "2s",
+        "4c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Use the BTN range as a baseline against a steal. It 3-bets this strong one-card draw.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-btn-strong-d2",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "Qd",
+        "3c",
+        "4c",
+        "2c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "4",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "This strong two-card draw qualifies under the BTN reference range.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-btn-862",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qh",
+        "Kd",
+        "6d",
+        "8c",
+        "2c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The BTN reference range includes an unpaired 862 flat against a steal.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-btn-unbreakable-9",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "9s",
+        "4h",
+        "6d",
+        "5d",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "9",
+        "7",
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 0,
+      "explanation": "Keep this unbreakable 9 pat against a steal. The general facing-open advice 3-bets hands played pat.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-btn-876",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "6d",
+        "Qc",
+        "8c",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "876 is below the listed BTN-reference two-card defenses. The PDF gives no exact wider boundary against BTN.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-sb-btn-bare-2",
+      "spotType": "facing_rfi",
+      "heroPosition": "SB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Jh",
+        "Kh",
+        "Ah",
+        "2d",
+        "Qs"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The BTN reference range gives no four-card continuation, and the chart does not add this bare deuce as a steal defense for SB.",
+      "sourceRuleId": "face.sb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-utg-7543",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5h",
+        "7h",
+        "3h",
+        "4d",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "The MP range flats 7543 even when other one-card draws of similar strength can 3-bet.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-utg-6532-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "3h",
+        "5d",
+        "2d",
+        "6h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Flat 6532 without holding a second deuce.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-utg-742-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4c",
+        "2d",
+        "Ks",
+        "7c",
+        "Qs"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "A bare 742 is a flat in the MP two-card range.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-utg-742-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4d",
+        "2s",
+        "Kc",
+        "4s",
+        "7c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 4 upgrades 742(P) from a flat to a 3-bet.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-utg-732",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7s",
+        "Qc",
+        "3h",
+        "Kh",
+        "2h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The MP range explicitly 3-bets the strong two-card draw 732.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-utg-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7s",
+        "8s",
+        "4h",
+        "5s",
+        "Kc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8754 is just beyond the MP 8753 one-card 3-bet threshold and lacks a listed flat or two-card fallback here.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-utg-852",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8s",
+        "Ks",
+        "5c",
+        "2d",
+        "Qs"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The MP range flats 842 and excludes this next weaker 8-low two-card draw from the charted flats.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-utg-pat-8",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "UTG",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3d",
+        "5d",
+        "8d",
+        "2h",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "The BB row says never to flat a hand you intend to stand pat with.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-7543",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kc",
+        "7c",
+        "5h",
+        "4c",
+        "3d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "The MP range flats 7543 even when other one-card draws of similar strength can 3-bet.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-6532-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2s",
+        "Kh",
+        "5c",
+        "3h",
+        "6s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Flat 6532 without holding a second deuce.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-742-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2s",
+        "Qd",
+        "Kd",
+        "4s",
+        "7c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "A bare 742 is a flat in the MP two-card range.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-742-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2c",
+        "4c",
+        "Ks",
+        "4s",
+        "7c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 4 upgrades 742(P) from a flat to a 3-bet.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-732",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qc",
+        "2c",
+        "Ks",
+        "3c",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The MP range explicitly 3-bets the strong two-card draw 732.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8s",
+        "Kc",
+        "4s",
+        "7s",
+        "5h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8754 is just beyond the MP 8753 one-card 3-bet threshold and lacks a listed flat or two-card fallback here.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-852",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2h",
+        "5c",
+        "Qs",
+        "Kh",
+        "8h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The MP range flats 842 and excludes this next weaker 8-low two-card draw from the charted flats.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-hj-pat-8",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "HJ",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2s",
+        "8c",
+        "3s",
+        "5c",
+        "6s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "The BB row says never to flat a hand you intend to stand pat with.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-7543",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7s",
+        "3h",
+        "4h",
+        "5c",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "4",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "The MP range flats 7543 even when other one-card draws of similar strength can 3-bet.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-6532-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3c",
+        "Ks",
+        "6c",
+        "5c",
+        "2h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 1,
+      "explanation": "Flat 6532 without holding a second deuce.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-742-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kh",
+        "2d",
+        "4h",
+        "7s",
+        "Qh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "A bare 742 is a flat in the MP two-card range.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-742-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2s",
+        "Kh",
+        "4d",
+        "4c",
+        "7s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "An extra 4 upgrades 742(P) from a flat to a 3-bet.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-732",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "2s",
+        "7c",
+        "3h",
+        "Ks",
+        "Qc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The MP range explicitly 3-bets the strong two-card draw 732.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-8754",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8s",
+        "4h",
+        "Ks",
+        "7d",
+        "5h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "8754 is just beyond the MP 8753 one-card 3-bet threshold and lacks a listed flat or two-card fallback here.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-852",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5c",
+        "Qs",
+        "2h",
+        "8h",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The MP range flats 842 and excludes this next weaker 8-low two-card draw from the charted flats.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-co-pat-8",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "5h",
+        "8d",
+        "3d",
+        "6c",
+        "2s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "5",
+        "3",
+        "2"
+      ],
+      "drawCount": 0,
+      "explanation": "The BB row says never to flat a hand you intend to stand pat with.",
+      "sourceRuleId": "face.bb_early"
+    },
+    {
+      "id": "facing_rfi-bb-btn-8763",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "6c",
+        "8s",
+        "3d",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "Use the BTN 3-bet range, including this one-card boundary draw.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-btn-863-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8h",
+        "6h",
+        "6s",
+        "3h",
+        "8s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The BTN 3-bet range includes this double-paired 863.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-btn-654",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "4c",
+        "Kd",
+        "5c",
+        "Qh",
+        "6h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 2,
+      "explanation": "654 is the chart’s concrete example of a weak two-card flat against a steal.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-btn-82",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8d",
+        "Qh",
+        "Kd",
+        "2s",
+        "Jh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "82 is one of the weak three-card flats explicitly shown for this matchup.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-btn-43",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Jd",
+        "3c",
+        "4h",
+        "Qc",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "4",
+        "3"
+      ],
+      "drawCount": 3,
+      "explanation": "The BB steal-defense chart names 43 as a three-card flat.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-btn-bare-2",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Jc",
+        "2h",
+        "Ah",
+        "Qs",
+        "Kc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The BB steal-defense entry gives weak two- and three-card calls. The bare deuce as a four-card call is listed against an SB raise.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-btn-bare-3",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "BTN",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ah",
+        "Kh",
+        "Qs",
+        "Jc",
+        "3d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "A lone 3 falls short of the charted BTN or loose-CO defense. It can defend against an SB raise.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-co-loose-8763",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "loose_co",
+      "cards": [
+        "8h",
+        "Ks",
+        "3c",
+        "6s",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 1,
+      "explanation": "Use the BTN 3-bet range, including this one-card boundary draw.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-co-loose-863-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "loose_co",
+      "cards": [
+        "6d",
+        "8h",
+        "6c",
+        "8d",
+        "3s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "The BTN 3-bet range includes this double-paired 863.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-co-loose-654",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "loose_co",
+      "cards": [
+        "4d",
+        "Kd",
+        "Qc",
+        "5s",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "6",
+        "5",
+        "4"
+      ],
+      "drawCount": 2,
+      "explanation": "654 is the chart’s concrete example of a weak two-card flat against a steal.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-co-loose-82",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "loose_co",
+      "cards": [
+        "Jc",
+        "2d",
+        "Kd",
+        "8d",
+        "Qs"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "2"
+      ],
+      "drawCount": 3,
+      "explanation": "82 is one of the weak three-card flats explicitly shown for this matchup.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-co-loose-43",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "loose_co",
+      "cards": [
+        "4s",
+        "Kh",
+        "3c",
+        "Qh",
+        "Js"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "4",
+        "3"
+      ],
+      "drawCount": 3,
+      "explanation": "The BB steal-defense chart names 43 as a three-card flat.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-co-loose-bare-2",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "loose_co",
+      "cards": [
+        "Ah",
+        "2s",
+        "Kh",
+        "Qd",
+        "Jd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The BB steal-defense entry gives weak two- and three-card calls. The bare deuce as a four-card call is listed against an SB raise.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-co-loose-bare-3",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "CO",
+      "openerProfile": "loose_co",
+      "cards": [
+        "Jc",
+        "Kc",
+        "Qh",
+        "3h",
+        "Ac"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "A lone 3 falls short of the charted BTN or loose-CO defense. It can defend against an SB raise.",
+      "sourceRuleId": "face.bb_steal"
+    },
+    {
+      "id": "facing_rfi-bb-sb-bare-2",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qh",
+        "Ks",
+        "2d",
+        "Jh",
+        "Ac"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "2"
+      ],
+      "drawCount": 4,
+      "explanation": "The chart specifically defends a bare deuce against a small-blind raise.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-bare-3",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "3c",
+        "Jh",
+        "Qd",
+        "Ac",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "3"
+      ],
+      "drawCount": 4,
+      "explanation": "A bare 3 qualifies as a four-card defense against an SB raise.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-bare-4",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Js",
+        "Kd",
+        "Ad",
+        "4s",
+        "Qc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold",
+        "call"
+      ],
+      "keepRanks": [
+        "4"
+      ],
+      "drawCount": 4,
+      "explanation": "A bare 4 is borderline. Calling is more attractive against a looser SB and with lower rake.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-bare-5",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "As",
+        "Jd",
+        "Qh",
+        "Kc",
+        "5d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The chart already treats a bare 4 as borderline. A lone 5 falls below its baseline defense guidance.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-86",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8h",
+        "Jc",
+        "Kh",
+        "6c",
+        "Qd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6"
+      ],
+      "drawCount": 3,
+      "explanation": "86 is explicitly listed as a three-card flat against an SB raise.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-76",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Js",
+        "Qh",
+        "Kd",
+        "6h",
+        "7h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "6"
+      ],
+      "drawCount": 3,
+      "explanation": "The chart defends 76 as a three-card flat.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-87",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kd",
+        "8h",
+        "7h",
+        "Qd",
+        "Jh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold",
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "7"
+      ],
+      "drawCount": 3,
+      "explanation": "87 is borderline. The chart tells you to consider rake and how loosely the SB opens.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-96",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Qc",
+        "6s",
+        "Ks",
+        "9s",
+        "Jh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "fold"
+      ],
+      "keepRanks": null,
+      "drawCount": null,
+      "explanation": "The chart treats even 87 as borderline. This nine-high three-card draw is outside its baseline examples.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-765",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "Qd",
+        "Ks",
+        "5c",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "5"
+      ],
+      "drawCount": 2,
+      "explanation": "Against SB, the chart allows flatting weak two-card draws such as this one.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-862-unpaired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Kc",
+        "2d",
+        "8s",
+        "Qh",
+        "6c"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "call"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "This unpaired two-card draw misses the unpaired 842 3-bet threshold; the chart flats unpaired medium d2s.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-842",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "8d",
+        "2s",
+        "4h",
+        "Qd",
+        "Ks"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "4",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "842 is the named unpaired two-card 3-bet threshold.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-632-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6c",
+        "2s",
+        "2h",
+        "3h",
+        "Kh"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "6",
+        "3",
+        "2"
+      ],
+      "drawCount": 2,
+      "explanation": "The second 2 meets the single-paired 632 3-bet condition.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-753-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7s",
+        "Kd",
+        "3c",
+        "5c",
+        "3s"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "5",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "Single-paired 753 is specifically listed as a 3-bet.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-763-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6d",
+        "7c",
+        "3c",
+        "7d",
+        "Kc"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "7",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "A second 7 makes this a single-paired 763 3-bet.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-854-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "Ks",
+        "5c",
+        "8d",
+        "4h",
+        "5h"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "5",
+        "4"
+      ],
+      "drawCount": 2,
+      "explanation": "A duplicate 5 qualifies 854 for the BB 3-bet threshold against an SB raise.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-863-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "6d",
+        "3s",
+        "8h",
+        "8d",
+        "Kd"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "6",
+        "3"
+      ],
+      "drawCount": 2,
+      "explanation": "This single-paired 863 qualifies as a 3-bet against the SB.",
+      "sourceRuleId": "face.bb_sb"
+    },
+    {
+      "id": "facing_rfi-bb-sb-876-double-paired",
+      "spotType": "facing_rfi",
+      "heroPosition": "BB",
+      "openerPosition": "SB",
+      "openerProfile": "chart_baseline",
+      "cards": [
+        "7h",
+        "6d",
+        "8c",
+        "8h",
+        "7d"
+      ],
+      "grading": "graded",
+      "acceptedActions": [
+        "three_bet"
+      ],
+      "keepRanks": [
+        "8",
+        "7",
+        "6"
+      ],
+      "drawCount": 2,
+      "explanation": "The chart 3-bets all double-paired two-card draws in this matchup. The extra 8 and 7 qualify this weak draw.",
+      "sourceRuleId": "face.bb_sb"
+    }
+  ]
+}

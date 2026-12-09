@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { Header, Shell } from "@/components/Shell";
+import AppSectionTabs from "@/components/AppSectionTabs";
 import { UsernamePicker } from "@/components/auth/UsernamePicker";
 import { potTypeOf, type SavedHand } from "./hand";
 import {
@@ -1372,6 +1373,7 @@ export default function Dashboard({
       }
     >
       <div className="flex-1 flex flex-col w-full max-w-[1600px] mx-auto px-6 py-6 gap-4">
+        <AppSectionTabs active="hands" />
         {/* Top bar */}
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div className="flex flex-col gap-1">

@@ -35,6 +35,25 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Pre-draw trainer
+
+The **Hands / Trainer** tabs on the desktop and phone dashboards open the
+six-handed fixed-limit 2-7 Triple Draw pre-draw trainer at
+`/dashboard/trainer`. Each scenario asks for exactly one betting decision,
+then reveals its explanation and source chart reference.
+
+The supplied JSON bank contains 217 scenarios: 212 scored questions and five
+unscored discussion cases. Random practice uses scored questions only;
+filtered drills support situation, hero position, opener position, and
+discussion review. All listed accepted answers earn credit. The trainer uses
+the curated answers directly, rather than deriving a strategy for unseen
+hands. Session scores reset when leaving or reloading the page.
+
+The trainer uses the existing dashboard sign-in boundary and bundled data.
+It needs no new environment variables, database migration, Docker container,
+or local Supabase server. For local development, run
+`npm run dev -- --port 3001` and visit `http://localhost:3001/dashboard/trainer`.
+
 ## Choosing a game
 
 Every recorder setup uses the same Game dropdown on desktop and phone.

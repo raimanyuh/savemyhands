@@ -16,6 +16,7 @@
 // otherwise navigates to /hand/[id].
 
 import { useMemo, useRef, useState, useTransition } from "react";
+import AppSectionTabs from "@/components/AppSectionTabs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startRouteProgress } from "@/lib/route-progress";
@@ -334,6 +335,8 @@ export default function MobileDashboard({
           onMore={() => setOverflowOpen(true)}
         />
       )}
+
+      {!inSelectMode && <div className="shrink-0 px-3 pt-2"><AppSectionTabs active="hands" /></div>}
 
       {/* Sticky search + filter row */}
       <div
