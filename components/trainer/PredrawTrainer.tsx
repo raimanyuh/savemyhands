@@ -5,11 +5,11 @@ import { ArrowRight, Check, ChevronRight, GraduationCap, RotateCcw, Shuffle, Sli
 import AppSectionTabs from "@/components/AppSectionTabs";
 import { Header, Shell } from "@/components/Shell";
 import { Button } from "@/components/ui/button";
-import PlayingCard from "@/components/poker/PlayingCard";
+import PredrawTable from "./PredrawTable";
 import {
-  actionLabels, answerScenario, chartReferences, defaultFilters, displayCard,
+  actionLabels, answerScenario, chartReferences, defaultFilters,
   filterOptions, getScenario, legalActions, matchingScenarios, newSession,
-  normalizeFilters, pickScenario, positionOrder, revealDiscussion, scenarioPrompt,
+  normalizeFilters, pickScenario, revealDiscussion,
   spotLabels, startScenario, type DrillFilters, type Response, type Scenario, type TrainerAction,
 } from "@/lib/trainer/predraw";
 
@@ -57,22 +57,7 @@ export function PredrawQuestion({ scenario, response, onAnswer, onReveal, onNext
         <span className="text-xs font-medium text-zinc-400">{spotLabels[scenario.spotType]}</span>
         <span className="rounded-md bg-emerald-300/10 px-2 py-1 text-xs font-semibold text-emerald-200">You: {scenario.heroPosition}</span>
       </div>
-      <div className="flex flex-col gap-6 px-3 py-6 sm:px-6 sm:py-8" style={{ background: "radial-gradient(ellipse at 50% 35%, oklch(0.25 0.055 155 / 0.45), transparent 75%)" }}>
-        <div aria-label="Table positions" className="mx-auto grid w-full max-w-md grid-cols-6 gap-1 sm:gap-2">
-          {positionOrder.map((position) => <div key={position} className={`rounded-lg border py-2 text-center text-[11px] sm:text-xs ${position === scenario.heroPosition ? "border-emerald-300/40 bg-emerald-300/10 font-semibold text-emerald-200" : position === scenario.openerPosition ? "border-amber-200/25 bg-amber-200/5 text-amber-100" : "border-white/5 text-zinc-600"}`}>{position}</div>)}
-        </div>
-        <div className="mx-auto max-w-lg text-center">
-          <h2 className="text-base font-medium leading-relaxed text-zinc-100 sm:text-lg">{scenarioPrompt(scenario)}</h2>
-          {scenario.openerProfile === "loose_co" && <p className="mt-3 inline-flex rounded-md border border-amber-200/25 bg-amber-200/10 px-3 py-1.5 text-xs font-semibold text-amber-100">Loose CO opener</p>}
-        </div>
-        <div role="group" aria-label="Your five cards" className="flex items-center justify-center gap-1.5 [--smh-u:0.85] sm:gap-3 sm:[--smh-u:1.15]">
-          {scenario.cards.map((card) => {
-            const visible = displayCard(card);
-            return <div key={card} role="img" aria-label={visible.label}><PlayingCard rank={visible.rank} suit={visible.suit} /></div>;
-          })}
-        </div>
-        <p className="text-center text-xs text-zinc-500">Six-handed · Fixed limit · Pre-draw</p>
-      </div>
+      <PredrawTable scenario={scenario} answered={!!response} />
       <div className="border-t border-white/10 p-4 sm:p-6">
         <p className="mb-3 text-sm font-medium text-zinc-200">What is your pre-draw action?</p>
         {scenario.grading === "discussion" && <p className="mb-4 text-xs leading-relaxed text-amber-200/80">Unscored discussion. Choose an action or reveal the explanation.</p>}

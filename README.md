@@ -42,6 +42,11 @@ six-handed fixed-limit 2-7 Triple Draw pre-draw trainer at
 `/dashboard/trainer`. Each scenario asks for exactly one betting decision,
 then reveals its explanation and source chart reference.
 
+The spot is shown on a six-seat poker table, with hero at the bottom,
+the dealer button at BTN, blind markers, live opponents' face-down cards,
+folded seats, and the known opener's raise or limp. The table adapts to
+portrait screens while the same question and session score stay in place.
+
 The supplied JSON bank contains 217 scenarios: 212 scored questions and five
 unscored discussion cases. Random practice uses scored questions only;
 filtered drills support situation, hero position, opener position, and

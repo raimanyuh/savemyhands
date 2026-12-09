@@ -2,8 +2,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import AppSectionTabs from "@/components/AppSectionTabs";
-import { getScenario, type Response } from "@/lib/trainer/predraw";
+import { getScenario, predrawData, type Response } from "@/lib/trainer/predraw";
 import PredrawTrainer, { PredrawQuestion } from "./PredrawTrainer";
+import PredrawTable, { trainerSeats } from "./PredrawTable";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -71,5 +72,39 @@ describe("Pre-draw trainer presentation", () => {
     expect(html.match(/<a\b[^>]*aria-current="page"[^>]*>/)?.[0]).toContain('href="/dashboard/trainer"');
     const hands = renderToStaticMarkup(createElement(AppSectionTabs, { active: "hands" }));
     expect(hands.match(/<a\b[^>]*aria-current="page"[^>]*>/)?.[0]).toContain('href="/dashboard"');
+  });
+});
+
+describe("Trainer table context", () => {
+  it("folds only seats that acted before hero and keeps later players live", () => {
+    const seats = trainerSeats(getScenario("unopened-co-632"));
+    expect(Object.fromEntries(seats.map((seat) => [seat.position, seat.state]))).toEqual({ UTG: "folded", HJ: "folded", CO: "hero", BTN: "waiting", SB: "waiting", BB: "waiting" });
+    const html = renderToStaticMarkup(createElement(PredrawTable, { scenario: getScenario("unopened-co-632") }));
+    expect(html).not.toContain('aria-label="Five face-down cards at UTG"');
+    expect(html).toContain('aria-label="Five face-down cards at BTN"');
+    expect(html).toContain('aria-label="Small blind posted"');
+    expect(html).toContain('aria-label="Big blind posted"');
+  });
+  it("shows the opener or limper with folds around them, rather than folding future seats", () => {
+    const raise = predrawData.scenarios.find((scenario) => scenario.heroPosition === "SB" && scenario.openerPosition === "CO")!;
+    expect(Object.fromEntries(trainerSeats(raise).map((seat) => [seat.position, seat.state]))).toEqual({ UTG: "folded", HJ: "folded", CO: "raised", BTN: "folded", SB: "hero", BB: "waiting" });
+    const limp = getScenario("facing_sb_limp-bb-sb-63-unpaired");
+    expect(Object.fromEntries(trainerSeats(limp).map((seat) => [seat.position, seat.state]))).toEqual({ UTG: "folded", HJ: "folded", CO: "folded", BTN: "folded", SB: "limped", BB: "hero" });
+  });
+  it("rotates every hero to the bottom while the dealer stays at BTN and cards remain reviewable", () => {
+    for (const scenario of predrawData.scenarios) {
+      const seats = trainerSeats(scenario);
+      expect(seats).toHaveLength(6);
+      expect(new Set(seats.map((seat) => seat.visualIndex)).size).toBe(6);
+      expect(seats.find((seat) => seat.position === scenario.heroPosition)).toMatchObject({ visualIndex: 0, state: "hero" });
+    }
+    for (const position of predrawData.positionOrder) {
+      const scenario = predrawData.scenarios.find((spot) => spot.heroPosition === position)!;
+      const html = renderToStaticMarkup(createElement(PredrawTable, { scenario, answered: true }));
+      expect(html.match(/aria-label="Dealer button at BTN"/g)).toHaveLength(1);
+      expect(html.match(/role="img"/g)).toHaveLength(5);
+      expect(html).toContain(`aria-label="${position} · You · Answered"`);
+      expect(html).not.toContain("Your turn");
+    }
   });
 });
