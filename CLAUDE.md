@@ -401,6 +401,8 @@ Direction notes, not committed:
 
 ## Operating notes for future agents
 
+- Trainer wagers reuse `BetBubble` with `label="Raise"` / `"Limp"` and `showChip`. Markers sit on the felt, with responsive placement that clears hero's cards. Keep the amount unspecified: the scenario bank does not supply stakes. Existing label-only replayer actions still default to no chip. Verified on desktop/phone; 405 tests, TypeScript, ESLint and whitespace checks pass. Production compile/type checking and all 17 generated pages pass, using the existing Windows generated-segment-directory preparation before completing the generate phase.
+
 ### General
 - Every interactive surface is `"use client"`. Server components only fetch auth + render shell.
 - Don't ship hands data via `useEffect(() => setState(...), [])` — `react-hooks/set-state-in-effect` blocks it. Use `useState(() => readLocalStorage())` lazy init with a `typeof window !== "undefined"` guard.

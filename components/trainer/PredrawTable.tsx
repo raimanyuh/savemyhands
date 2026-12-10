@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import PlayingCard from "@/components/poker/PlayingCard";
-import { DealerButtonChip, TableSurface } from "@/components/poker/table-pieces";
+import { BetBubble, DealerButtonChip, TableSurface } from "@/components/poker/table-pieces";
 import { seatXY } from "@/components/poker/lib";
 import { displayCard, positionOrder, scenarioPrompt, type Scenario } from "@/lib/trainer/predraw";
 
@@ -74,10 +74,23 @@ export default function PredrawTable({ scenario, answered = false }: { scenario:
                 {seat.position}{hero && <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-300 md:text-[10px]">You</span>}
               </p>
               <p className={`flex items-center justify-center gap-1 text-[10px] font-medium md:text-xs ${hero ? "text-emerald-300" : opener ? "text-amber-200" : folded ? "text-zinc-600" : "text-zinc-400"}`}>
-                {opener && <span aria-hidden="true" className="h-2 w-2 rounded-full border border-dashed border-amber-100 bg-amber-500" />}{status}
+                {opener ? seat.state === "raised" ? "Opener" : "Limper" : status}
               </p>
             </div>
             {seat.position === "BTN" && <span aria-label="Dealer button at BTN" className={`absolute top-1.5 size-5 md:size-6 ${phone.left > 50 ? "-left-3" : "-right-3"}`}><DealerButtonChip seatPos={{ left: 50, top: 50 }} position={{ left: 50, top: 50 }} /></span>}
+          </div>;
+        })}
+        {seats.filter((seat) => seat.state === "raised" || seat.state === "limped").map((seat) => {
+          const desktop = seatXY(seat.visualIndex, 6);
+          const lowerSeat = seat.visualIndex === 1 || seat.visualIndex === 5;
+          const action = seat.state === "raised" ? "Raise" : "Limp";
+          // Move wagers onto the felt. On portrait tables the clear central
+          // lane keeps the chip away from seat plates and hero's five cards.
+          const phoneY = lowerSeat ? 63 : seat.visualIndex === 3 ? 25 : 27;
+          return <div key={seat.position} data-trainer-action={seat.position} aria-label={`${seat.position}: ${action}`}
+            className="pointer-events-none absolute z-20 left-1/2 top-[var(--action-phone-y)] [--smh-u:0.9] md:left-[var(--action-x)] md:top-[var(--action-y)] md:[--smh-u:1]"
+            style={{ "--action-phone-y": `${phoneY}%`, "--action-x": `${desktop.left + (50 - desktop.left) * .42}%`, "--action-y": `${lowerSeat ? 55 : desktop.top + (50 - desktop.top) * .4}%` } as CSSProperties}>
+            <BetBubble seatPos={{ left: 0, top: 0 }} t={0} label={action} showChip />
           </div>;
         })}
       </TableSurface>

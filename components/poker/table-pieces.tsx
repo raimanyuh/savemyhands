@@ -11,9 +11,8 @@ import { scaled } from "./scale";
 // (BTN at the very bottom, with full-size hole cards above it) needs a bigger
 // nudge toward the pot to clear the cards.
 //
-// Pass `label` to render arbitrary text instead of `$amount` — e.g. "check"
-// for the no-chip-committed case where a player checks but we still want the
-// same chip+pill visual on the felt.
+// Pass `label` to render text instead of `$amount`, without a chip by default
+// (e.g. "check"). Set `showChip` for named wagers without a known amount.
 //
 // Pass `onClick` to make the bubble interactive — used by the recorder so
 // clicking a bubble opens the annotation editor for that action. When
@@ -26,6 +25,7 @@ export function BetBubble({
   amount = 0,
   isHero = false,
   label,
+  showChip = label === undefined,
   onClick,
   hasAnnotation = false,
   t: tOverride,
@@ -34,6 +34,7 @@ export function BetBubble({
   amount?: number;
   isHero?: boolean;
   label?: string;
+  showChip?: boolean;
   onClick?: () => void;
   hasAnnotation?: boolean;
   // Optional placement override: 0 = at the seat, 1 = at the pot. Defaults
@@ -63,9 +64,9 @@ export function BetBubble({
 
   const inner = (
     <>
-      {/* Chip token represents chips pushed in. For non-chip actions (check)
-          the caller passes a label and we drop the chip — pill only. */}
-      {label === undefined && (
+      {/* Labels default to no chip (e.g. check). showChip supports a named
+          wager when the caller knows the action but has no chip amount. */}
+      {showChip && (
         <div
           className="rounded-full"
           style={{
