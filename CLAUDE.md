@@ -401,7 +401,7 @@ Direction notes, not committed:
 
 ## Operating notes for future agents
 
-- Trainer wagers reuse `BetBubble` with `label="Raise"` / `"Limp"` and `showChip`. Markers sit on the felt, with responsive placement that clears hero's cards. Keep the amount unspecified: the scenario bank does not supply stakes. Existing label-only replayer actions still default to no chip. Verified on desktop/phone; 405 tests, TypeScript, ESLint and whitespace checks pass. Production compile/type checking and all 17 generated pages pass, using the existing Windows generated-segment-directory preparation before completing the generate phase.
+- Trainer wagers reuse `BetBubble` with `label="Raise"` / `"Limp"` and `showChip`. Markers anchor beside the inward edge of their owner's plate, with the chip facing the seat on the right. Top-seat wagers sit just below the plate; lower wagers stay above hero's cards. Proximity and clearance checked at 320/375/768px and desktop after the December 13 adjustment; TypeScript, ESLint and whitespace checks pass. Keep the amount unspecified: the scenario bank does not supply stakes. Existing label-only replayer actions still default to no chip. The initial chip-marker change passed 405 tests, production compile/type checking and all 17 generated pages, using the existing Windows generated-segment-directory preparation before completing the generate phase.
 
 ### General
 - Every interactive surface is `"use client"`. Server components only fetch auth + render shell.

@@ -82,14 +82,18 @@ export default function PredrawTable({ scenario, answered = false }: { scenario:
         })}
         {seats.filter((seat) => seat.state === "raised" || seat.state === "limped").map((seat) => {
           const desktop = seatXY(seat.visualIndex, 6);
+          const phone = phoneSeats[seat.visualIndex];
+          const rightSeat = phone.left > 50;
           const lowerSeat = seat.visualIndex === 1 || seat.visualIndex === 5;
           const action = seat.state === "raised" ? "Raise" : "Limp";
-          // Move wagers onto the felt. On portrait tables the clear central
-          // lane keeps the chip away from seat plates and hero's five cards.
-          const phoneY = lowerSeat ? 63 : seat.visualIndex === 3 ? 25 : 27;
+          // Keep the wager just inside its owner's plate, with the chip on
+          // the seat-facing edge. Lower wagers stay above hero's card row.
+          const phoneY = lowerSeat ? 63 : seat.visualIndex === 3 ? 21 : 27;
+          const phoneX = phone.left === 50 ? "50%" : `calc(${phone.left}% ${rightSeat ? "-" : "+"} 81px)`;
+          const desktopX = phone.left === 50 ? "50%" : `calc(${desktop.left}% ${rightSeat ? "-" : "+"} 101px)`;
           return <div key={seat.position} data-trainer-action={seat.position} aria-label={`${seat.position}: ${action}`}
-            className="pointer-events-none absolute z-20 left-1/2 top-[var(--action-phone-y)] [--smh-u:0.9] md:left-[var(--action-x)] md:top-[var(--action-y)] md:[--smh-u:1]"
-            style={{ "--action-phone-y": `${phoneY}%`, "--action-x": `${desktop.left + (50 - desktop.left) * .42}%`, "--action-y": `${lowerSeat ? 55 : desktop.top + (50 - desktop.top) * .4}%` } as CSSProperties}>
+            className={`pointer-events-none absolute z-20 left-[var(--action-phone-x)] top-[var(--action-phone-y)] [--smh-u:0.9] md:left-[var(--action-x)] md:top-[var(--action-y)] md:[--smh-u:1] ${rightSeat ? "[&>div]:flex-row-reverse" : ""}`}
+            style={{ "--action-phone-x": phoneX, "--action-phone-y": `${phoneY}%`, "--action-x": desktopX, "--action-y": `${lowerSeat ? 55 : seat.visualIndex === 3 ? 22 : desktop.top + (50 - desktop.top) * .4}%` } as CSSProperties}>
             <BetBubble seatPos={{ left: 0, top: 0 }} t={0} label={action} showChip />
           </div>;
         })}
